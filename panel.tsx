@@ -12,6 +12,7 @@ import {
 	useNarrowViewport,
 	useSheet,
 } from "@earendil-works/pi-roam/v1/web";
+import { markOf } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Avatar } from "./avatar.tsx";
@@ -195,7 +196,7 @@ function Face({ bot }: { readonly bot: Bot }) {
 					disabled={setLook === undefined}
 					title={t("changeAvatar")}
 				>
-					<Avatar look={look} size={88} />
+					<Avatar look={look} size={88} working={markOf(bot.row) === "working"} />
 					<EditIcon />
 				</Popover.Trigger>
 				<Popover.Portal>

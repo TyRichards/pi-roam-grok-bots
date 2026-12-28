@@ -753,7 +753,7 @@ function Pill({
 			style={{ insetInlineStart: `calc(${start}px + (100vw - ${start}px - var(--bots-panel-beside, 0px)) / 2)` }}
 			type="button"
 		>
-			<Avatar look={bot.look} size={22} />
+			<Avatar look={bot.look} size={22} working={markOf(bot.row) === "working"} />
 			{bot.row.name}
 		</button>,
 		document.body,

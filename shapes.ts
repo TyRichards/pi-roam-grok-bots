@@ -67,24 +67,39 @@ function regular(sides: number, radius: number, turn: number, round: number): st
 	);
 }
 
+/**
+ * A soft corner of radius `round` in each direction of `turns` (degrees), `far` from the middle, the sides between them
+ * a little bulged: the curve whose edge in every direction is as far out as the corners there reach together.
+ */
+function soft(turns: readonly number[], far: number, round: number, middle: Point): string {
+	const reach = (angle: number) =>
+		round +
+		far * turns.reduce((sum, turn) => sum + Math.max(0, Math.cos(angle - (turn * Math.PI) / 180)) ** 4, 0) ** (1 / 4);
+	const step = 0.001;
+	return smooth(
+		Array.from({ length: 90 }, (_, i): Point => {
+			const angle = (i / 90) * 2 * Math.PI;
+			const [out, along] = [reach(angle), (reach(angle + step) - reach(angle - step)) / (2 * step)];
+			return [
+				middle[0] + out * Math.cos(angle) - along * Math.sin(angle),
+				middle[1] + out * Math.sin(angle) + along * Math.cos(angle),
+			];
+		}),
+	);
+}
+
 export const OUTLINES: Readonly<Record<Exclude<Shape, "snowflake">, string>> = {
 	circle: "M50 3A47 47 0 1 1 50 97A47 47 0 1 1 50 3Z",
 	cloud: "M10 53a19 19 0 1 1 38 0a19 19 0 1 1 -38 0ZM12 30a20 20 0 1 1 40 0a20 20 0 1 1 -40 0ZM36 26a21 21 0 1 1 42 0a21 21 0 1 1 -42 0ZM56 44a21 21 0 1 1 42 0a21 21 0 1 1 -42 0ZM47 66a19 19 0 1 1 38 0a19 19 0 1 1 -38 0ZM4 68a21 21 0 1 1 42 0a21 21 0 1 1 -42 0ZM24 70a18 18 0 1 1 36 0a18 18 0 1 1 -36 0ZM24 50a26 26 0 1 1 52 0a26 26 0 1 1 -52 0Z",
-	square: regular(4, 58, 32, 17),
+	square: regular(4, 58, 21, 17),
 	star: lobed(4, 40, 9.5, -95),
+	quad: petals(4, 24, 25, 22),
 	clover: petals(5, 25, 22, -80),
 	heart: "M49 24C57 7 81 4 91 20C100 35 91 49 84 62C79 73 77 86 66 89C54 91 43 80 31 73C17 66 2 58 3 41C4 25 27 15 49 24Z",
 	flower: petals(6, 29, 18, -72),
 	drop: "M33 10C38 1 49 3 57 9C74 19 94 38 93 61C92 82 76 97 55 97C33 97 14 82 14 60C14 43 24 28 33 10Z",
 	pill: "M27 21L64 12C82 8 96 19 98 36C100 55 91 69 75 73L36 82C18 86 4 76 2 58C0 40 10 25 27 21Z",
-	triangle: rounded(
-		[
-			[19, -3],
-			[111, 52],
-			[6, 107],
-		],
-		28,
-	),
+	triangle: soft([-113, 7, 127], 40, 16, [40, 51]),
 	pentagon: regular(5, 53, -106, 17),
 	splash: lobed(6, 41, 7, -102),
 	hexagon: regular(6, 52, 14, 15),

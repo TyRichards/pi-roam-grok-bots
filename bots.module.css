@@ -144,40 +144,6 @@
 }
 .eyes {
 	fill: var(--bots-eye);
-	transform-box: view-box;
-	transform-origin: 60px 38px;
-	animation: blink 6.5s infinite;
-}
-.avatar[data-working] .eyes {
-	animation: look 1.8s ease-in-out infinite;
-}
-@keyframes blink {
-	0%,
-	95%,
-	100% {
-		transform: scaleY(1);
-	}
-	97.5% {
-		transform: scaleY(0.1);
-	}
-}
-@keyframes look {
-	0%,
-	100% {
-		transform: translate(0, 0);
-	}
-	30% {
-		transform: translate(-22px, 6px);
-	}
-	65% {
-		transform: translate(-8px, 20px);
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.eyes,
-	.avatar[data-working] .eyes {
-		animation: none;
-	}
 }
 
 .setup {
@@ -379,13 +345,6 @@
 .list[hidden] {
 	display: none;
 }
-/* A pointer on a round face brings its eyes level, as if it looked back. */
-.link:hover .eyes {
-	animation: none;
-	transform: translate(-9px, 8px);
-	transition: transform 0.18s ease;
-}
-
 .buttons {
 	display: flex;
 	flex-direction: column;

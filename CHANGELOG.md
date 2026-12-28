@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Added
+- A four-lobe cloud among the avatars; the five-lobe one stays.
 - Drag a section by its name to another place; a line shows where a dragged section or bot lands.
 - A panel for the open bot: change its avatar, say what it is for (About), and give it routines, prompts sent on a schedule.
 - Projects in a group of their own in the sidebar, with a button to make one.
@@ -8,6 +9,7 @@
 - Geist, the free font nearest to Grok's, and Grok's smaller gaps between paragraphs.
 
 ### Changed
+- The avatars' faces turn like a ball: still and tilted at rest, upright and looking at the pointer under it, looking about wide-eyed while the bot works. The triangle and the square are drawn anew.
 - The message box is one slim row, its text between + and Send, until the text needs a second line; then the buttons go below it. In a bot's chat Send has the bot's color and the empty box says its name.
 - A bot's answers are white on a deeper shade of its avatar's color, whatever the theme (gray for a white bot); other chats keep the plain bubble. No bubble has an outline.
 - The icons in the message box are in quiet circles, Send in a bright one once there is something to send.

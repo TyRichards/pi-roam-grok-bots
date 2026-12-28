@@ -26,6 +26,7 @@ export const SHAPES = [
 	"cloud",
 	"square",
 	"star",
+	"quad",
 	"clover",
 	"heart",
 	"flower",
