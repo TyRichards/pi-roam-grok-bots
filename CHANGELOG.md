@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Added
+- Tasks in a bot's panel: a short list with progress and links that you and the bot both keep.
 - A four-lobe cloud among the avatars; the five-lobe one stays.
 - Drag a section by its name to another place; a line shows where a dragged section or bot lands.
 - A panel for the open bot: change its avatar, say what it is for (About), and give it routines, prompts sent on a schedule.

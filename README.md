@@ -32,6 +32,7 @@ The bots it offers to create are `STARTERS` in `contract.ts`: change their names
 It stands beside the chat from 1100 px of window on, over the chat below that, and is a sheet on a phone.
 - **Avatar**: press the face to pick one of 15 shapes and 11 colors. The bot's answers take the color too. **Reset** goes back to how it was when you opened the picker.
 - **About**: a note on what the bot is for. It is yours alone and the bot never reads it.
+- **Tasks**: the few big things the bot is on, each with a box to check and, if you like, progress ("5 / 42") and a link a press opens. Drag them into order; done ones fold away. The bot has tools for its own list (`trr__bots__tasks__list`, `add`, `update`, `complete`), and what it changes shows at once. Deleting and reordering are yours.
 - **Routines**: prompts sent to the bot on a schedule, on the days and at the time you pick or every hour, each with a switch. Press one to change it, run it now or delete it.
 - The gear opens Bot settings: name, section, pin, instructions, Remove from bots.
 

@@ -22,6 +22,7 @@ import { Faces } from "./faces.tsx";
 import { type Bot, useSetAbout, useSetLook } from "./marks.ts";
 import { messages } from "./messages.ts";
 import { Routines } from "./routines.tsx";
+import { Tasks } from "./tasks.tsx";
 
 /** Where this browser keeps whether the panel stands beside the chat. */
 const KEPT = "trr.bots.panel-open";
@@ -163,6 +164,7 @@ function Inside({ bot, named }: { readonly bot: Bot; readonly named: boolean }) 
 			<Face bot={bot} />
 			{named ? <h2 className={styles.panelName}>{bot.row.name}</h2> : null}
 			<About bot={bot} />
+			<Tasks session={bot.row.row} />
 			<Routines session={bot.row.row} />
 		</>
 	);

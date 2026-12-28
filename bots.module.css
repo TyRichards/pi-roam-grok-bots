@@ -1182,6 +1182,186 @@ ul.card {
 	color-scheme: inherit;
 	font: inherit;
 }
+/* A bot's tasks. */
+.tasks {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	padding: 5px;
+	border: 1px solid var(--bots-line-soft);
+	border-radius: 16px;
+	background: var(--bots-raised);
+	font: var(--semantic-typography-ui-secondary);
+}
+.tasks ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.task {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: 9px;
+	padding: 6px 8px;
+	border-radius: 12px;
+}
+.task:hover {
+	background: var(--bots-raised-hover);
+}
+.taskCheck {
+	appearance: none;
+	display: grid;
+	flex: none;
+	place-items: center;
+	box-sizing: border-box;
+	inline-size: 18px;
+	block-size: 18px;
+	margin: 1px 0 0;
+	border: 1.5px solid var(--bots-quiet);
+	border-radius: 50%;
+	cursor: pointer;
+}
+.taskCheck:checked {
+	border-color: transparent;
+	background: var(--semantic-color-background-switch-selected);
+}
+.taskCheck:checked::before {
+	content: "";
+	inline-size: 4px;
+	block-size: 8px;
+	margin-block-end: 2px;
+	border: solid #fff;
+	border-width: 0 2px 2px 0;
+	rotate: 45deg;
+}
+.taskWords {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 4px;
+	min-inline-size: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--bots-text);
+	font: inherit;
+	text-align: start;
+	text-decoration: none;
+	cursor: pointer;
+}
+.taskWords:disabled {
+	cursor: default;
+}
+.taskTitle {
+	overflow-wrap: anywhere;
+}
+.task[data-done] .taskTitle {
+	color: var(--bots-quiet);
+	text-decoration: line-through;
+}
+a.taskWords:hover .taskTitle {
+	text-decoration: underline;
+}
+.taskProgress {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--bots-quiet);
+	font: var(--semantic-typography-ui-tertiary);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.taskBar {
+	flex: 1;
+	overflow: hidden;
+	block-size: 4px;
+	border-radius: 2px;
+	background: var(--bots-line);
+}
+.taskFill {
+	display: block;
+	block-size: 100%;
+	border-radius: inherit;
+	background: var(--bots-accent);
+	transition: inline-size 0.3s ease;
+}
+.taskEdit {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: 22px;
+	block-size: 22px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	color: var(--bots-quiet);
+	opacity: 0;
+	cursor: pointer;
+}
+.taskEdit svg {
+	inline-size: 15px;
+	block-size: 15px;
+}
+.task:is(:hover, :focus-within) .taskEdit {
+	opacity: 1;
+}
+@media (pointer: coarse) {
+	.taskEdit {
+		opacity: 1;
+	}
+}
+.task[data-aim]::after {
+	content: "";
+	position: absolute;
+	inset-inline: 6px;
+	block-size: 2px;
+	border-radius: 2px;
+	background: var(--bots-accent);
+	pointer-events: none;
+}
+.task[data-aim="before"]::after {
+	inset-block-start: -1px;
+}
+.task[data-aim="after"]::after {
+	inset-block-end: -1px;
+}
+.addTask {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	box-sizing: border-box;
+	inline-size: 100%;
+	padding: 6px 8px;
+	color: var(--bots-quiet);
+}
+.addTask svg {
+	flex: none;
+	inline-size: 18px;
+	block-size: 18px;
+}
+.addTask input {
+	flex: 1;
+	min-inline-size: 0;
+	padding: 0;
+	border: 0;
+	outline: none;
+	background: none;
+	color: var(--bots-text);
+	font: inherit;
+}
+.addTask input::placeholder {
+	color: var(--bots-quiet);
+}
+.card > .addTask {
+	padding: 0;
+}
+:is(.taskCheck, .taskWords, .taskEdit):focus-visible {
+	outline: 2px solid var(--bots-accent);
+	outline-offset: 1px;
+}
+
 /* Beside the chat, the panel takes its width from the whole page, title bar included. */
 :root[data-bots-panel-beside] body {
 	box-sizing: border-box;

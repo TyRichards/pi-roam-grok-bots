@@ -1,0 +1,191 @@
+// The agent's tools for its own bot's tasks (`trr__bots__tasks__…`): only the list in its own chat, never another's, and
+// no tool to delete or reorder, which are the person's.
+import {
+	agentTool,
+	arr,
+	bool,
+	type Ctx,
+	defineFacet,
+	described,
+	idOf,
+	int,
+	invalid,
+	nul,
+	obj,
+	opt,
+	type PiRoamPrincipal,
+	str,
+	type ThingId,
+	ThingsList,
+	union,
+	Workspace,
+	WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
+import { chord } from "@earendil-works/pi-roam/v1/worker";
+import {
+	answered,
+	defineTool,
+	getThingWith,
+	makeAsAgents,
+	type SessionObjects,
+	thingTools,
+} from "@earendil-works/pi-roam/v1/worker/harness";
+import { Task, type TaskLink, TaskProgress, type TasksId, TasksKind } from "./contract.ts";
+
+type Here = SessionObjects["here"];
+type Scope = Ctx<PiRoamPrincipal>;
+
+export default defineFacet((_host, self) => {
+	thingTools(self, TasksKind, {
+		description:
+			"Your tasks: the short list of big tasks the person sees beside this chat. List, add, update and complete them.",
+		instructions: INSTRUCTIONS,
+		tools: ({ here }) => [list(here), add(here), update(here), complete(here)],
+	});
+});
+
+/** How to use them, on demand. */
+const INSTRUCTIONS = [
+	"The list is for the person to see at a glance where the big things stand: a handful of tasks (“Check the shop pages”), never " +
+		"one per page, file or step. Many like parts are one task with `progress`.",
+	"List first: update a task that is there rather than adding it again.",
+	"Keep `progress` current as you work, and complete a task only once it is really done.",
+	"Deleting and reordering are the person's.",
+].join("\n");
+
+/** The lists living in the agent's own chat: one, or two when both sides made the first at once. */
+async function listsOf(here: Here, ctx: Scope): Promise<TasksId[]> {
+	const things = await ctx.get(ThingsList, {
+		workspace: here.info.value.workspace,
+		kind: TasksKind.name,
+		from: "",
+	});
+	const listed = await things.list.watch(ctx);
+	await listed.stop();
+	return listed.value.rows.flatMap((row) => (row.from === null ? [idOf(TasksKind, row) ?? []].flat() : [])).sort();
+}
+
+async function tasksIn(list: TasksId, ctx: Scope): Promise<readonly Task[]> {
+	return (await getThingWith(TasksKind, list, "read", ctx)).tasks.value;
+}
+
+const TASK = described(
+	str({ min: 1, max: 60 }),
+	`Its id, from ${agentTool(TasksKind.name, "list")} or an add's answer.`,
+);
+const PROGRESS = described(TaskProgress, "How far it is, shown as “5 / 42”: `done` of `of` parts.");
+const OPENS = described(
+	str({ min: 1, max: 2_000 }),
+	"What a press on it opens: a web address (https://…), or the id of a widget, document or other thing " +
+		`(\`thing\` from ${agentTool(Workspace.name, "things")} or a make's answer).`,
+);
+const OPENS_IN = described(WorkspaceId, "Where the thing in `opens` lives, when that isn't your own chat.");
+
+function linkTo(here: Here, opens: string, workspace: WorkspaceId | undefined): TaskLink {
+	if (/^https?:\/\/\S+$/.test(opens)) return { kind: "web", url: opens };
+	if (/[\s:/]/.test(opens)) throw invalid("args", "`opens` is a http(s) address or a thing's id");
+	// Cast: an id as the agent read it; a press on one that isn't there says so.
+	return { kind: "thing", workspace: workspace ?? here.info.value.workspace, thing: opens as ThingId };
+}
+
+function list(here: Here) {
+	return defineTool({
+		name: "list",
+		description: "Lists your tasks in the order the person sees them. Answers `{ tasks }`.",
+		parameters: obj({}),
+		structuredOutputSchema: obj({ tasks: arr(Task) }),
+		replay: "safe",
+		execute: async (_args, _api, context) =>
+			answered(
+				await chord(async (ctx) => {
+					const lists = await Promise.all((await listsOf(here, ctx)).map((each) => tasksIn(each, ctx)));
+					return { tasks: lists.flat() };
+				}, context),
+			),
+	});
+}
+
+function add(here: Here) {
+	return defineTool({
+		name: "add",
+		description: "Adds a big task at the end of your list. Answers `{ task }`, its `task.task` the id.",
+		parameters: obj({
+			title: str({ min: 1, max: 200, pattern: "\\S" }),
+			progress: opt(PROGRESS),
+			opens: opt(OPENS),
+			workspace: opt(OPENS_IN),
+		}),
+		structuredOutputSchema: obj({ task: Task }),
+		execute: async ({ title, progress, opens, workspace }, _api, context) =>
+			answered(
+				await chord(async (ctx) => {
+					const link = opens === undefined ? undefined : linkTo(here, opens, workspace);
+					const [first] = await listsOf(here, ctx);
+					const into =
+						first ?? (await makeAsAgents(here, undefined, TasksKind, { name: "Tasks", input: {} }, ctx));
+					const held = await getThingWith(TasksKind, into, "write", ctx);
+					const given = {
+						title,
+						...(progress === undefined ? {} : { progress }),
+						...(link === undefined ? {} : { link }),
+					};
+					return { task: await held.add(given, ctx) };
+				}, context),
+			),
+	});
+}
+
+/** Opens the list holding `task` to write in it. */
+async function holding(here: Here, task: string, ctx: Scope) {
+	for (const each of await listsOf(here, ctx))
+		if ((await tasksIn(each, ctx)).some((one) => one.task === task))
+			return getThingWith(TasksKind, each, "write", ctx);
+	throw invalid("args", `no task ${task} in your list: ${agentTool(TasksKind.name, "list")} gives their ids`);
+}
+
+function update(here: Here) {
+	return defineTool({
+		name: "update",
+		description:
+			"Changes a task of yours: what you give changes, the rest stays. `null` takes `progress` or `opens` away; " +
+			"`done: false` opens a done one again. Answers `{ task }`.",
+		parameters: obj({
+			task: TASK,
+			title: opt(str({ min: 1, max: 200, pattern: "\\S" })),
+			progress: opt(union([PROGRESS, nul()])),
+			opens: opt(union([OPENS, nul()])),
+			workspace: opt(OPENS_IN),
+			done: opt(bool()),
+		}),
+		structuredOutputSchema: obj({ task: Task }),
+		execute: async ({ opens, workspace, ...change }, _api, context) =>
+			answered(
+				await chord(async (ctx) => {
+					const link = opens == null ? opens : linkTo(here, opens, workspace);
+					const held = await holding(here, change.task, ctx);
+					return { task: await held.update({ ...change, ...(link === undefined ? {} : { link }) }, ctx) };
+				}, context),
+			),
+	});
+}
+
+function complete(here: Here) {
+	return defineTool({
+		name: "complete",
+		description:
+			"Checks a task of yours off; its progress, if it has any, becomes full. Answers `{ task, left }`, `left` how many are open.",
+		parameters: obj({ task: TASK }),
+		structuredOutputSchema: obj({ task: Task, left: int() }),
+		execute: async ({ task: id }, _api, context) =>
+			answered(
+				await chord(async (ctx) => {
+					const held = await holding(here, id, ctx);
+					const progress = held.tasks.value.find(({ task }) => task === id)?.progress;
+					const full = progress == null ? {} : { progress: { done: progress.of, of: progress.of } };
+					const task = await held.update({ task: id, done: true, ...full }, ctx);
+					const lists = await Promise.all((await listsOf(here, ctx)).map((each) => tasksIn(each, ctx)));
+					return { task, left: lists.flat().filter((each) => !each.done && each.task !== id).length };
+				}, context),
+			),
+	});
+}

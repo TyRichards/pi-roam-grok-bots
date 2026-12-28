@@ -10,12 +10,16 @@ import {
 	lit,
 	marked,
 	method,
+	nul,
 	obj,
 	oneOf,
+	opt,
 	type Static,
 	str,
+	type ThingId,
 	union,
 	viewer,
+	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { messages } from "./messages.ts";
@@ -163,3 +167,66 @@ export const RoutineKind = botsPlugin.thing("routine", {
 });
 export type RoutineId = IdOf<typeof RoutineKind>;
 export const RoutineId = str<RoutineId>();
+
+const TaskTitle = str({ min: 1, max: 200, pattern: "\\S" });
+
+/** How far a task is: `done` of `of` parts. */
+export const TaskProgress = obj({ done: int({ min: 0, max: 1_000_000 }), of: int({ min: 1, max: 1_000_000 }) });
+export type TaskProgress = Static<typeof TaskProgress>;
+
+/** What a press on a task opens: a thing of this Pi, seen from `workspace`, or a web address. */
+export const TaskLink = union([
+	obj({ kind: lit("thing"), workspace: WorkspaceId, thing: str<ThingId>({ min: 1, max: 200 }) }),
+	obj({ kind: lit("web"), url: str({ max: 2_000, pattern: "^https?://\\S+$" }) }),
+]);
+export type TaskLink = Static<typeof TaskLink>;
+
+export const Task = obj({
+	task: str({ min: 1, max: 60 }),
+	title: str(),
+	done: bool(),
+	progress: union([TaskProgress, nul()]),
+	link: union([TaskLink, nul()]),
+});
+export type Task = Static<typeof Task>;
+
+/** The most tasks a list holds: big ones, for a person to see at a glance. */
+export const TASKS_MAX = 100;
+
+/** A bot's tasks, in the chat it lives in: made with the first one. People and the bot's own agent write in it. */
+export const TasksKind = botsPlugin.thing("tasks", {
+	version: 1,
+	make: { atLeast: editor },
+	/** `first`: the title of the task it starts with. */
+	input: obj({ first: opt(TaskTitle) }),
+	state: { tasks: arr(Task) },
+	methods: {
+		add: method(obj({ title: TaskTitle, progress: opt(TaskProgress), link: opt(TaskLink) }), Task),
+		/** Changes what is given; `null` takes the progress or the link away. */
+		update: method(
+			obj({
+				task: str({ max: 60 }),
+				title: opt(TaskTitle),
+				done: opt(bool()),
+				progress: opt(union([TaskProgress, nul()])),
+				link: opt(union([TaskLink, nul()])),
+			}),
+			Task,
+		),
+		/** Puts a task before another, or last. */
+		move: method(obj({ task: str({ max: 60 }), before: union([str({ max: 60 }), nul()]) })),
+		remove: method(obj({ task: str({ max: 60 }) })),
+	},
+	ticks: {
+		read: { label: messages.message("tickRead"), gives: ["tasks"], atLeast: viewer },
+		write: { label: messages.message("tickWrite"), gives: ["read", "add", "update"], atLeast: editor },
+		arrange: {
+			label: messages.message("tickArrange"),
+			for: "people",
+			gives: ["write", "move", "remove"],
+			atLeast: editor,
+		},
+	},
+});
+export type TasksId = IdOf<typeof TasksKind>;
+export const TasksId = str<TasksId>();
