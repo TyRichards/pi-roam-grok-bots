@@ -54,4 +54,4 @@ Everything is in this one plugin. Turned off on the Plugins page, Pi Roam's own 
 `npm install --ignore-scripts`, then `npm run check` and `npm test` (Node 26.15.1 or newer, and Chrome or Chromium). `BOTS_SHOTS=/some/folder npm test` keeps screenshots.
 
 ## License
-[MIT](LICENSE). An independent project, not made or endorsed by Earendil or xAI. The avatars are redrawn in the style of Grok's bots.
+[MIT](LICENSE); the Geist font in `fonts/` is under the [SIL Open Font License](fonts/OFL.txt). An independent project, not made or endorsed by Earendil or xAI. The avatars are redrawn in the style of Grok's bots.

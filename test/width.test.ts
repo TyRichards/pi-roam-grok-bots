@@ -27,7 +27,7 @@ before(async () => {
 				const me = { kind: "person", person, name: "Ty" } as const;
 				const { pi } = await testing.thingsStore(server.host, ctx);
 				const script = [
-					"**It rebooted cleanly** (`up 0 min`), and the session is live. Open it and check the tab.",
+					"**It rebooted cleanly** (`up 0 min`), and the session is live.\n\nOpen it and check the tab.\n\n- The first thing\n- The second thing\n\nWant me to ask IT?",
 				];
 				await testModelProvider(server, { workspace: pi, by: me, script }, ctx);
 				return me;
@@ -79,6 +79,15 @@ it("keeps the sidebar beside the chat in a small window", { timeout: 110_000 }, 
 		browser.evaluate<string[]>(
 			`["[data-transcript-answer] strong", "[data-transcript-answer] code", "[data-transcript-user] > :first-child", "[data-message]"].map((on) => { const { fontSize, lineHeight } = getComputedStyle(document.querySelector(on)); return fontSize + "/" + lineHeight; })`,
 		);
+	await browser.wait(
+		`document.fonts.check('15px "Bots Geist"') && [...document.fonts].some((font) => font.family.includes("Bots Geist") && font.status === "loaded")`,
+	);
+	/** The gap below each block of the answer. */
+	const gaps = await browser.evaluate<number[]>(`(() => {
+		const blocks = [...document.querySelector("[data-transcript-answer] p").parentElement.children].map((on) => on.getBoundingClientRect());
+		return blocks.slice(1).map((block, at) => Math.round(block.top - blocks[at].bottom));
+	})()`);
+	assert.deepEqual(gaps, [10, 10, 10]);
 	assert.deepEqual(await text(), ["15px/22px", "15px/22px", "15px/22px", "15px/22px"]);
 	await browser.click("[data-bots-foot] > a");
 	await browser.click('[href*="pi.chrome.me/preferences"]');
