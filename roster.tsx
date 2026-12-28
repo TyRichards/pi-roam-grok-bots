@@ -35,6 +35,7 @@ import {
 import { createPortal } from "react-dom";
 import { Avatar } from "./avatar.tsx";
 import styles from "./bots.module.css";
+import { useBubbles } from "./bubbles.ts";
 import { NEW_BOT, STARTERS } from "./contract.ts";
 import { EditBot, NewBot } from "./editor.tsx";
 import { Setup } from "./make.tsx";
@@ -48,6 +49,7 @@ export function Roster({ model }: { readonly model: RailModel }) {
 	const { t } = useMessages(messages);
 	const { list, bots } = useBots(model.root);
 	useHiddenBelow(bots);
+	useBubbles(bots);
 	const sheet = useSheet();
 	const rail = useRef<HTMLElement>(null);
 	const [editing, setEditing] = useState<string>();

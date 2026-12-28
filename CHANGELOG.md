@@ -7,6 +7,8 @@
 - Geist, the free font nearest to Grok's, and Grok's smaller gaps between paragraphs.
 
 ### Changed
+- A bot's answers are in its avatar's color; other chats keep the plain bubble. No bubble has an outline.
+- The icons in the message box are in quiet circles, Send in a bright one once there is something to send.
 - The pill above a chat opens the panel; the editor is behind its gear.
 - In a small window the sidebar stays beside the chat: it narrows with the window, folds to the bots' faces below 640 px and opens again with room. The phone's drawer starts at 480 px, not 768. The same through Radius.
 

@@ -30,7 +30,7 @@ The bots it offers to create are `STARTERS` in `contract.ts`: change their names
 
 ## A bot's panel
 It stands beside the chat from 1100 px of window on, over the chat below that, and is a sheet on a phone.
-- **Avatar**: press the face to pick one of 14 shapes and 11 colors. **Reset** goes back to how it was when you opened the picker.
+- **Avatar**: press the face to pick one of 14 shapes and 11 colors. The bot's answers take the color too. **Reset** goes back to how it was when you opened the picker.
 - **About**: a note on what the bot is for. It is yours alone and the bot never reads it.
 - **Routines**: prompts sent to the bot on a schedule, on the days and at the time you pick or every hour, each with a switch. Press one to change it, run it now or delete it.
 - The gear opens Bot settings: name, section, pin, instructions, Remove from bots.
