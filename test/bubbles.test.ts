@@ -7,9 +7,8 @@ import { after, before, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import * as testing from "@earendil-works/pi-roam/v1/testing";
-import { contrast, inkOn } from "../bubbles.ts";
-import { COLORS } from "../contract.ts";
-import { FILLS } from "../shapes.ts";
+import { bubbleOf, contrast, LIGHT, READS } from "../bubbles.ts";
+import { COLORS, type Color } from "../contract.ts";
 
 const HERE = fileURLToPath(new URL("..", import.meta.url));
 const SHOTS = process.env.BOTS_SHOTS;
@@ -44,8 +43,11 @@ after(async () => {
 	await rm(join(copy, ".."), { recursive: true, force: true });
 });
 
+const rgb = (color: Color) =>
+	`rgb(${[1, 3, 5].map((at) => Number.parseInt(bubbleOf(color).slice(at, at + 2), 16)).join(", ")})`;
+
 it("reads on every colour", () => {
-	for (const color of COLORS) assert.ok(contrast(FILLS[color], inkOn(color)) >= 4.4, color);
+	for (const color of COLORS) assert.ok(contrast(bubbleOf(color), LIGHT) >= READS, color);
 });
 
 it("colours a bot's answers, not another chat's", { timeout: 110_000 }, async () => {
@@ -74,8 +76,9 @@ it("colours a bot's answers, not another chat's", { timeout: 110_000 }, async ()
 		`document.querySelectorAll("[data-bot]").length === 7 && !document.querySelector("[data-bots-setup]")`,
 	);
 	for (const [bot, fill] of [
-		["Mission", "rgb(149, 92, 255)"],
-		["Chief", "rgb(255, 255, 255)"],
+		["Mission", rgb("violet")],
+		["Tremolo", rgb("amber")],
+		["Chief", rgb("white")],
 	] as const) {
 		await browser.click(`[data-bot="${bot}"] a`);
 		await browser.wait(`document.querySelector("[data-bot-pill]")?.textContent === "${bot}"`);
@@ -85,6 +88,7 @@ it("colours a bot's answers, not another chat's", { timeout: 110_000 }, async ()
 		await send();
 		await shot(`b-${bot}`);
 		assert.equal(await style("[data-transcript-answer]", "background-color"), fill);
+		assert.equal(await style("[data-transcript-answer] strong", "color"), "rgb(242, 242, 242)");
 		assert.equal(await style("[data-transcript-user] > :first-child", "box-shadow"), "none");
 		assert.equal(await style("[data-transcript-user] > :first-child", "border-top-width"), "0px");
 	}
@@ -93,7 +97,7 @@ it("colours a bot's answers, not another chat's", { timeout: 110_000 }, async ()
 	await browser.click("[data-bot-face]");
 	await browser.click('[data-bot-faces] [data-bot-color="teal"]');
 	await browser.wait(
-		`getComputedStyle(document.querySelector("[data-transcript-answer]")).backgroundColor === "rgb(21, 186, 167)"`,
+		`getComputedStyle(document.querySelector("[data-transcript-answer]")).backgroundColor === "${rgb("teal")}"`,
 	);
 	await browser.evaluate(`document.querySelector("[data-bots-others] button[aria-label='New chat']").click()`);
 	await browser.wait(`document.querySelector("[data-coding-start]") !== null`);

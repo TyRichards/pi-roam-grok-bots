@@ -6,8 +6,9 @@ import type { Bot } from "./marks.ts";
 import { FILLS } from "./shapes.ts";
 import { useSheetOf } from "./sheet.ts";
 
-const DARK = "#111111";
-const LIGHT = "#ffffff";
+/** The look's light text, and the least contrast it has on a bubble: a theme's own light text may be a little darker. */
+export const LIGHT = "#f2f2f2";
+export const READS = 3.5;
 
 function luminance(color: string): number {
 	const [r, g, b] = [1, 3, 5].map((at) => {
@@ -23,10 +24,20 @@ export function contrast(a: string, b: string): number {
 	return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-/** The text's colour on a bubble of `color`: dark or light, whichever reads better. */
-export function inkOn(color: Color): string {
-	const fill = FILLS[color];
-	return contrast(fill, DARK) >= contrast(fill, LIGHT) ? DARK : LIGHT;
+/** A bubble of `color`: the avatar's own, as much darker as light text on it needs; a white bot's is a plain grey. */
+export function bubbleOf(color: Color): string {
+	if (color === "white") return "#5c5c5c";
+	const parts = [1, 3, 5].map((at) => Number.parseInt(FILLS[color].slice(at, at + 2), 16));
+	for (let share = 1; ; share -= 0.01) {
+		const bubble = `#${parts
+			.map((part) =>
+				Math.round(part * share)
+					.toString(16)
+					.padStart(2, "0"),
+			)
+			.join("")}`;
+		if (contrast(bubble, LIGHT) >= READS) return bubble;
+	}
 }
 
 /** The page's own colours that a bubble's inside takes from its ink, and those a block of code in it takes back. */
@@ -47,16 +58,16 @@ export function bubbleRules(bots: readonly Bot[]): string {
 	const inside = [
 		set(["background-canvas"], () => "var(--bots-bubble)"),
 		set(FULL, () => "var(--bots-ink)"),
-		set(QUIET, () => mixed(86)),
+		set(QUIET, () => mixed(90)),
 		set(LINES, () => mixed(28)),
 		set(SOFT, () => mixed(13)),
 	].join(" ");
 	return [
 		...bots.map((bot) => {
-			const { color } = bot.look;
-			return `${chat(bot)} { --bots-bubble: ${FILLS[color]}; --bots-ink: ${inkOn(color)}; }`;
+			return `${chat(bot)} { --bots-bubble: ${bubbleOf(bot.look.color)}; }`;
 		}),
-		`${chats} [data-transcript-scroller] { ${ALL.map((name) => `--bots-page-${name}: var(--semantic-color-${name});`).join(" ")} }`,
+		`${chats} [data-transcript-scroller] { ${ALL.map((name) => `--bots-page-${name}: var(--semantic-color-${name});`).join(" ")} --bots-ink: var(--bots-page-text-primary); }`,
+		`:root[data-bots-look][data-color-scheme="light"] [data-transcript-scroller][data-transcript-scroller] { --bots-ink: ${LIGHT}; }`,
 		`${chats} [data-transcript-answer] { ${inside} background: var(--bots-bubble); color: var(--bots-ink); }`,
 		// Code keeps the colours it is highlighted in, on the page's own ground.
 		`${chats} [data-transcript-answer] :is(pre, [data-code-snippet]) { ${set(ALL, (name) => `var(--bots-page-${name})`)} background-color: var(--bots-page-background-canvas); color: var(--bots-page-text-primary); }`,
