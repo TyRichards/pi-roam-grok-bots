@@ -34,7 +34,7 @@ Turning this plugin off doesn't turn providers back on: switch them on first, or
 ## In a small window
 Beside a tiled window the sidebar stays: it narrows as the chat needs the room (down to 240 px), and below 640 px it folds to the bots' faces by itself. With room again it opens, unless you had folded it. Only below 480 px does it become the phone's drawer.
 
-Pi Roam itself turns into a phone at 768 px and has no setting for it, so the plugin moves that breakpoint for the whole page (`breakpoint.ts`). In a host with a phone bar of its own (Radius) it leaves it alone.
+Pi Roam itself turns into a phone at 768 px and has no setting for it, so the plugin moves that breakpoint for the whole page (`breakpoint.ts`). Through Radius it is the same, below the bar Radius keeps at the top.
 
 ## On a phone
 The menu button, the open bot and **Invite** (Share) float over the chat; a tap on the bot edits it, and ⋯ holds the chat's other views (files, terminals, changes, documents). Opened through Radius, whose bar stays on top, they float just below it. In the drawer, the button beside + shows unread bots only; press and hold a bot for its menu.

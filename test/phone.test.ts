@@ -19,7 +19,7 @@ let page: Awaited<ReturnType<typeof openPage>> | undefined;
 /** A plugin standing in for a host with a phone bar of its own: a slot 48 px in for the page's menu button. */
 async function fakeHost(folder: string): Promise<string> {
 	const host = join(folder, "fake-host");
-	await mkdir(host);
+	await mkdir(host, { recursive: true });
 	const manifest = {
 		name: "trr.fake-host",
 		version: "0.1.0",
@@ -168,6 +168,61 @@ it("floats the bot and Invite below a host's own bar", { timeout: 100_000 }, asy
 	await shows("[data-coding-drawer] [data-bot]");
 	await browser.wait(`document.querySelector("[data-coding-drawer]").getBoundingClientRect().height > 600`);
 	await shot("h-drawer");
+	assert.deepEqual(browser.errors, []);
+	await page?.close(context);
+	page = undefined;
+});
+
+it("keeps the sidebar in a small window under a host's bar", { timeout: 100_000 }, async () => {
+	const { browser, shows, gone, shot } = await open([await fakeHost(top)]);
+	// Radius at these widths: a gap for the page's button and its machine switcher at the left, its logo at the right.
+	await browser.evaluate(`(() => {
+		const { style } = document.documentElement;
+		for (const [name, value] of [["x", "112px"], ["y", "0px"], ["width", "calc(100vw - 156px)"], ["height", "48px"]]) style.setProperty("--titlebar-area-" + name, value);
+		style.setProperty("--safe-area-inset-top", "48px");
+		for (const side of ["left: 48px; width: 56px", "right: 8px; width: 28px"]) {
+			const control = document.createElement("div");
+			control.dataset.hostControl = "";
+			control.style.cssText = "position: fixed; top: 10px; height: 28px; z-index: 99; background: #a50; " + side;
+			document.body.append(control);
+		}
+	})()`);
+	/** What of the page lies under the host's controls. */
+	const covered = () =>
+		browser.evaluate<string[]>(`(() => {
+			const host = [...document.querySelectorAll("[data-host-control]")].map((control) => control.getBoundingClientRect());
+			return [...document.querySelectorAll("button, a")]
+				// The chat scrolls by under the row's fade: what is out of its view is not in the way.
+				.filter((on) => on.closest("[data-transcript-scroller]") === null)
+				.filter((on) => on.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true }))
+				.filter((on) => {
+					const at = on.getBoundingClientRect();
+					return at.width > 0 && host.some((by) => at.left < by.right && at.right > by.left && at.top < by.bottom && at.bottom > by.top);
+				})
+				.map((on) => on.outerHTML.slice(0, 120));
+		})()`);
+	// A pending plugin change puts its badge in the row too.
+	await writeFile(join(top, "fake-host", "more.ts"), "export const more = 1;");
+	await shows("[data-plugins-link]");
+	const clearOfBadge = () =>
+		browser.evaluate<boolean>(`(() => {
+			const [pill, badge] = ["[data-bot-pill]", "[data-plugins-link]"].map((on) => document.querySelector(on).getBoundingClientRect());
+			return pill.right <= badge.left;
+		})()`);
+	await browser.size({ ...DESKTOP, width: 700, height: 900 });
+	await shows("[data-coding-sidebar]:not([data-collapsed]) [data-bot]");
+	await shows("[data-bot-pill]");
+	await shot("h-700");
+	assert.equal(await clearOfBadge(), true);
+	assert.deepEqual(await covered(), []);
+	await browser.size({ ...DESKTOP, width: 600, height: 900 });
+	await shows("[data-coding-sidebar][data-collapsed] [data-bot]");
+	await shot("h-600");
+	assert.equal(await clearOfBadge(), true);
+	assert.deepEqual(await covered(), []);
+	await browser.size(PHONE);
+	await gone("[data-coding-sidebar]");
+	await shows("[data-bots-floating] [data-bots-chat-name]");
 	assert.deepEqual(browser.errors, []);
 	await page?.close(context);
 	page = undefined;

@@ -108,3 +108,16 @@
 		display: none;
 	}
 }
+/* Beside the bot's name a small window has no room for the plugin status in words: its icon stays, its name is read. */
+@media (width < 56rem) {
+	:root[data-bots-look] [data-top-bar="row"] [data-plugins-link] {
+		min-inline-size: 32px;
+		padding-inline: 6px;
+	}
+	:root[data-bots-look] [data-top-bar="row"] [data-plugins-chip] > span {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		clip-path: inset(50%);
+	}
+}
