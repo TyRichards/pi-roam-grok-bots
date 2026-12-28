@@ -1,21 +1,14 @@
 // The sidebar's foot (`RailFootView`): the person at its start, then Inbox, things, Settings and Collapse as quiet round
 // buttons. Collapsed, the same controls in a column.
-import { ButtonLink, IconButton, Sidebar } from "@earendil-works/elanor-react";
-import {
-	AddIcon,
-	DockToRightIcon,
-	InboxIcon,
-	LayersIcon,
-	SettingsIcon,
-	useMe,
-	useMessages,
-} from "@earendil-works/pi-roam/v1/web";
+import { ButtonLink, IconButton } from "@earendil-works/elanor-react";
+import { AddIcon, InboxIcon, LayersIcon, SettingsIcon, useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { MeModalRoute, PersonInitial } from "@earendil-works/pi-roam/v1/web/chrome";
 import type { RailFootModel } from "@earendil-works/pi-roam/v1/web/coding";
 import { CommandMenuButton } from "@earendil-works/pi-roam/v1/web/commands";
 import { useModalRouteHref } from "@earendil-works/pi-roam/v1/web/kit";
 import styles from "./bots.module.css";
 import { NEW_BOT } from "./contract.ts";
+import { Fold } from "./fold.tsx";
 import { messages } from "./messages.ts";
 
 const NEXT = { none: "content", content: "all", all: "none" } as const;
@@ -95,11 +88,7 @@ export function Foot({ model }: { readonly model: RailFootModel }) {
 					</IconButton>
 				)}
 			</span>
-			{frame.kind === "sidebar" ? (
-				<Sidebar.Trigger aria-label={t(compact ? "expand" : "collapse")}>
-					<DockToRightIcon aria-hidden="true" />
-				</Sidebar.Trigger>
-			) : null}
+			{frame.kind === "sidebar" ? <Fold collapsed={compact} /> : null}
 		</div>
 	);
 }

@@ -64,6 +64,10 @@
 :root[data-bots-look] [data-coding-sidebar] {
 	background: var(--bots-rail);
 }
+/* In a small window the sidebar gives way before the chat does: the chat keeps 28rem while the sidebar has 15rem. */
+:root[data-bots-look] [data-coding-sidebar]:not([data-collapsed]) {
+	max-inline-size: max(15rem, 100vw - 28rem);
+}
 
 /* Answers in bubbles, notes of one run close together; the person's own lighter, at the end. */
 :root[data-bots-look] [data-transcript-answer] {
