@@ -74,6 +74,26 @@ it("keeps the sidebar beside the chat in a small window", { timeout: 110_000 }, 
 	await browser.click("[data-composer-send]");
 	await browser.wait(`document.querySelector('[data-transcript-answer="final"]') !== null`);
 
+	// The chat's text: Grok's size at first, then the one picked in the person's settings.
+	const text = () =>
+		browser.evaluate<string[]>(
+			`["[data-transcript-answer] strong", "[data-transcript-answer] code", "[data-transcript-user] > :first-child", "[data-message]"].map((on) => { const { fontSize, lineHeight } = getComputedStyle(document.querySelector(on)); return fontSize + "/" + lineHeight; })`,
+		);
+	assert.deepEqual(await text(), ["15px/22px", "15px/22px", "15px/22px", "15px/22px"]);
+	await browser.click("[data-bots-foot] > a");
+	await browser.click('[href*="pi.chrome.me/preferences"]');
+	await browser.click("[data-bots-text-choice]");
+	await browser.evaluate("new Promise((done) => setTimeout(done, 500))");
+	if (SHOTS !== undefined) await browser.screenshot(`${SHOTS}/t-setting.png`);
+	await browser.click('[data-pick-option="18"]');
+	await browser.wait(`document.documentElement.dataset.botsText === "18"`);
+	await browser.wait(`getComputedStyle(document.querySelector("[data-message]")).fontSize === "18px"`);
+	await browser.click("[data-bots-text-choice]");
+	await browser.click('[data-pick-option="15"]');
+	await browser.wait(`document.documentElement.dataset.botsText === "15"`);
+	await browser.back();
+	await browser.wait(`!document.querySelector("[data-bots-text-choice]")`);
+
 	await at(1200, "open");
 	const full = await sidebarWidth();
 	await at(700, "open");

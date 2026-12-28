@@ -87,6 +87,33 @@
 	color: var(--bots-text);
 }
 
+/* The chat's text size (text-size.tsx), in rem so the page's own zoom still scales it. The tokens' shorthands are made on
+ * the root, so each is made again here from the size. Pi Roam's own size changes nothing. */
+:root[data-bots-text="14"] {
+	--bots-text-size: 0.875rem;
+	--bots-text-line: 1.5;
+}
+:root[data-bots-text="15"] {
+	--bots-text-size: 0.9375rem;
+	--bots-text-line: 1.466667;
+}
+:root[data-bots-text="18"] {
+	--bots-text-size: 1.125rem;
+	--bots-text-line: 1.5;
+}
+:root[data-bots-look]:not([data-bots-text="16"]) :is([data-transcript-scroller], [data-composer-field]) {
+	--bots-font: var(--bots-text-size, 1rem) / var(--bots-text-line, 1.5);
+	--semantic-typography-prose-primary-font-size: var(--bots-text-size, 1rem);
+	--semantic-typography-prose-primary-line-height: var(--bots-text-line, 1.5);
+	--semantic-typography-prose-primary: 400 var(--bots-font) var(--semantic-font-family-prose);
+	--semantic-typography-ui-primary-font-size: var(--bots-text-size, 1rem);
+	--semantic-typography-ui-primary-line-height: var(--bots-text-line, 1.5);
+	--semantic-typography-ui-primary: 400 var(--bots-font) var(--semantic-font-family-ui);
+	--semantic-typography-code-primary-font-size: var(--bots-text-size, 1rem);
+	--semantic-typography-code-primary-line-height: var(--bots-text-line, 1.5);
+	--semantic-typography-code-primary: 400 var(--bots-font) var(--semantic-font-family-code);
+}
+
 /* The composer as one rounded field. */
 :root[data-bots-look] [data-composer-field] {
 	border-radius: 26px;

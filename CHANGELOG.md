@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+### Added
+- The chat's text size in your settings, Grok's 15 px unless you pick another.
+
 ### Changed
 - In a small window the sidebar stays beside the chat: it narrows with the window, folds to the bots' faces below 640 px and opens again with room. The phone's drawer starts at 480 px, not 768. The same through Radius.
 

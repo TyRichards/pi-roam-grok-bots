@@ -50,6 +50,11 @@ export const messages = botsPlugin.messages({
 		collapse: "Collapse sidebar",
 		expand: "Expand sidebar",
 		things: "Show things",
+		chatText: "Chat text size",
+		chatTextHint: "For messages and the box you write in.",
+		chatTextSize: (size: number) =>
+			({ 14: "Small (14 px)", 15: "Like Grok (15 px)", 16: "Pi's own (16 px)", 18: "Large (18 px)" })[size] ??
+			`${size} px`,
 		providers: "Model providers",
 		providerOff: "Off",
 		providersNote:

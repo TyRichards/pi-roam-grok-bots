@@ -4,12 +4,14 @@ import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { Components, componentOf, PiSettings, pageHold } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarView } from "@earendil-works/pi-roam/v1/web/chrome";
 import { CodingScreenTitle, RailFootView, RailView, SessionStripView } from "@earendil-works/pi-roam/v1/web/coding";
+import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { Foot } from "./foot.tsx";
 import { messages } from "./messages.ts";
 import { Bar, ScreenTitle, Views } from "./phone.tsx";
 import { botsPlugin } from "./plugin.ts";
 import { ProviderSwitches } from "./providers.tsx";
 import { Roster } from "./roster.tsx";
+import { ChatTextHold, chatTextView } from "./text-size.tsx";
 import { LookHold } from "./theme.tsx";
 
 export default defineFacet((_host, self) => {
@@ -24,5 +26,7 @@ export default defineFacet((_host, self) => {
 		{ slot: "things", part: botsPlugin.id("providers"), order: 10, component: ProviderSwitches },
 	]);
 	pageHold(self, LookHold);
+	pageHold(self, ChatTextHold);
+	preferenceView(self, chatTextView);
 	self.contribute(Translations, messages.translations);
 });

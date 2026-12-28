@@ -1,6 +1,6 @@
 // What a bot is: an ordinary session the person marked, with how it looks and where it stands in their sidebar. Marks
 // are the person's own, so turning the plugin off leaves plain sessions, and turning it on again finds the bots.
-import { bool, marked, str } from "@earendil-works/pi-roam/v1";
+import { bool, marked, oneOf, str } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { botsPlugin } from "./plugin.ts";
 
@@ -86,6 +86,14 @@ export const STARTERS: readonly { readonly name: string; readonly look: Look }[]
 
 /** The project the person's switched-off model providers wait in (providers.tsx). */
 export const IsParking = botsPlugin.mark("is-parking", bool(), false);
+
+/** The chat's text sizes in px: 15 is Grok's, 16 Pi Roam's own. */
+export const TEXT_SIZES = [14, 15, 16, 18] as const;
+export const ChatText = botsPlugin.preference<(typeof TEXT_SIZES)[number]>("chat-text", {
+	version: 1,
+	schema: oneOf(...TEXT_SIZES),
+	default: 15,
+});
 
 /** The page event asking the roster for its "New bot" sheet. */
 export const NEW_BOT = "trr.bots.new";

@@ -26,6 +26,9 @@ The bots it offers to create are `STARTERS` in `contract.ts`: change their names
 - A section is a name on a bot: type a new one in the editor to make it. It goes away with its last bot. Click a section's name to fold it, double-click (or F2) to rename it.
 - The pill above a chat opens its bot's editor: name, 14 shapes, 11 colors, section, pin, instructions.
 
+## Chat text size
+Your settings (your name at the foot of the sidebar), Preferences, Bots: Small (14 px), Like Grok (15 px, the default), Pi's own (16 px) or Large (18 px). It sizes messages and the box you write in, for you on every device.
+
 ## Model providers on and off
 Settings lists every model provider with a switch. Off moves the provider into a project named "Switched-off providers" (kept out of the sidebar), so no other chat is offered its models or gets its sign-in; its id, sign-in and settings stay with it. On moves it back. A press on the row opens the provider's settings.
 
