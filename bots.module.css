@@ -1,0 +1,884 @@
+/* The roster, the editor and the foot. Colours of its own: the look is the point of this plugin. */
+.rail {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding-inline: 10px;
+	min-inline-size: 0;
+	--rail-step: calc(var(--semantic-dimension-size-icon) + var(--semantic-dimension-space-control-gap-large));
+}
+.top {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	padding-block-start: 4px;
+}
+.top :is(button, a) {
+	inline-size: 32px;
+	block-size: 32px;
+	min-inline-size: 0;
+	border-radius: 50%;
+	background: var(--bots-raised);
+	color: var(--bots-text);
+	box-shadow: inset 0 0 0 1px var(--bots-raised-hover);
+}
+.top :is(button, a):hover {
+	background: var(--bots-raised-hover);
+}
+.grid,
+.list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 6px;
+}
+.label {
+	margin: 0 0 6px;
+	padding-inline: 8px;
+	font: var(--semantic-typography-ui-secondary);
+	color: var(--bots-quiet);
+	font-weight: 400;
+}
+.link {
+	display: flex;
+	align-items: center;
+	color: var(--bots-text);
+	text-decoration: none;
+	border-radius: 14px;
+	outline: none;
+}
+.link:hover {
+	background: var(--bots-hover);
+}
+.link[aria-current="page"] {
+	background: var(--bots-selected);
+}
+.link:focus-visible {
+	box-shadow: 0 0 0 2px var(--bots-accent);
+}
+.tile .link {
+	flex-direction: column;
+	gap: 7px;
+	padding: 10px 6px 9px;
+}
+.row .link {
+	gap: 12px;
+	padding: 7px 8px;
+}
+.words {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+.row .words {
+	flex: 1;
+}
+.tile .words {
+	max-inline-size: 100%;
+}
+.name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font: var(--semantic-typography-ui-secondary);
+}
+.preview2 {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font: var(--semantic-typography-ui-tertiary);
+	color: var(--bots-quiet);
+}
+.face {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+}
+.dot {
+	flex: none;
+	inline-size: 8px;
+	block-size: 8px;
+	border-radius: 50%;
+	background: var(--bots-accent);
+}
+.face > .dot {
+	position: absolute;
+	inset-block-end: 1px;
+	inset-inline-end: 1px;
+	inline-size: 10px;
+	block-size: 10px;
+	box-shadow: 0 0 0 3px var(--bots-rail);
+}
+.star {
+	position: absolute;
+	inset-block-end: -3px;
+	inset-inline-end: -4px;
+	display: grid;
+	place-items: center;
+	inline-size: 17px;
+	block-size: 17px;
+	border-radius: 50%;
+	background: #f99a13;
+	box-shadow: 0 0 0 3px var(--bots-rail);
+}
+.star svg {
+	inline-size: 11px;
+	fill: #fff;
+}
+.hidden {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.avatar {
+	display: block;
+	overflow: visible;
+}
+.eyes {
+	fill: var(--bots-eye);
+	transform-box: view-box;
+	transform-origin: 60px 38px;
+	animation: blink 6.5s infinite;
+}
+.avatar[data-working] .eyes {
+	animation: look 1.8s ease-in-out infinite;
+}
+@keyframes blink {
+	0%,
+	95%,
+	100% {
+		transform: scaleY(1);
+	}
+	97.5% {
+		transform: scaleY(0.1);
+	}
+}
+@keyframes look {
+	0%,
+	100% {
+		transform: translate(0, 0);
+	}
+	30% {
+		transform: translate(-22px, 6px);
+	}
+	65% {
+		transform: translate(-8px, 20px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.eyes,
+	.avatar[data-working] .eyes {
+		animation: none;
+	}
+}
+
+.setup {
+	padding: 14px;
+	border-radius: 18px;
+	background: var(--bots-hover);
+	color: var(--bots-text);
+	font: var(--semantic-typography-ui-secondary);
+}
+.setupFaces {
+	display: flex;
+	gap: 5px;
+}
+.setupModel {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+.quiet {
+	color: var(--bots-quiet);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.others {
+	border-block-start: 1px solid var(--bots-line-soft);
+	padding-block-start: 10px;
+}
+.othersHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.fold {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px;
+	border: 0;
+	background: none;
+	color: var(--bots-quiet);
+	font: var(--semantic-typography-ui-secondary);
+	cursor: pointer;
+}
+.fold svg {
+	inline-size: 16px;
+	block-size: 16px;
+}
+.fold[aria-expanded="false"] svg {
+	transform: rotate(-90deg);
+}
+
+.foot {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 10px 10px 0;
+}
+.foot[data-compact] {
+	flex-direction: column;
+}
+.me {
+	flex: 1;
+	min-inline-size: 0;
+	justify-content: flex-start;
+	padding-inline: 4px;
+	color: var(--bots-text);
+}
+.foot[data-compact] .me {
+	flex: none;
+}
+
+.pill {
+	position: fixed;
+	inset-block-start: 8px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	transform: translateX(-50%);
+	padding: 6px 14px 6px 8px;
+	border: 1px solid var(--bots-line);
+	border-radius: 999px;
+	background: var(--bots-raised);
+	color: var(--bots-text);
+	font: var(--semantic-typography-ui-secondary);
+	cursor: pointer;
+	box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+}
+.pill:hover {
+	background: var(--bots-raised-hover);
+}
+.pill:focus-visible {
+	outline: 2px solid var(--bots-accent);
+}
+
+.editor {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+.preview {
+	display: grid;
+	place-items: center;
+	padding-block: 6px;
+}
+.shapes,
+.colors,
+.places {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.choice {
+	display: grid;
+	place-items: center;
+	inline-size: 54px;
+	block-size: 54px;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: 50%;
+	background: none;
+	cursor: pointer;
+}
+.colors {
+	max-inline-size: 320px;
+	margin-inline: auto;
+}
+.colors .choice {
+	inline-size: 44px;
+	block-size: 44px;
+}
+.choice:hover {
+	background: var(--bots-selected);
+}
+.choice[aria-pressed="true"] {
+	border-color: var(--bots-quiet);
+}
+.choice:focus-visible,
+.place:focus-visible {
+	outline: 2px solid var(--bots-accent);
+}
+.swatch {
+	inline-size: 32px;
+	block-size: 32px;
+	border-radius: 50%;
+}
+.place {
+	padding: 7px 16px;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	color: var(--bots-quiet);
+	font: var(--semantic-typography-ui-secondary);
+	cursor: pointer;
+}
+.place[aria-pressed="true"] {
+	background: var(--bots-line);
+	color: var(--bots-text);
+}
+.places {
+	align-items: center;
+}
+.sectionName {
+	padding: 2px 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+.sectionName:hover {
+	color: var(--bots-text);
+}
+.sectionName:focus-visible,
+.fold:focus-visible {
+	outline: 2px solid var(--bots-accent);
+	border-radius: 6px;
+}
+.rename {
+	inline-size: 100%;
+	box-sizing: border-box;
+	margin-block-end: 6px;
+	padding: 4px 8px;
+	border: 1px solid var(--bots-line-strong);
+	border-radius: 8px;
+	background: var(--bots-field);
+	color: var(--bots-text);
+	font: var(--semantic-typography-ui-secondary);
+}
+.grid[data-drop] {
+	min-block-size: 72px;
+	border-radius: 16px;
+	outline: 1px dashed var(--bots-line-strong);
+}
+.list[hidden] {
+	display: none;
+}
+/* A pointer on a round face brings its eyes level, as if it looked back. */
+.link:hover .eyes {
+	animation: none;
+	transform: translate(-9px, 8px);
+	transition: transform 0.18s ease;
+}
+
+.buttons {
+	display: flex;
+	flex-direction: column;
+	border-block-start: 1px solid var(--bots-line-soft);
+	padding-block-start: 10px;
+}
+.buttons :is(a, button) {
+	justify-content: flex-start;
+	inline-size: 100%;
+	padding-inline: 8px;
+	color: var(--bots-text);
+	font: var(--semantic-typography-ui-secondary);
+}
+.buttons :is(a, button) svg {
+	color: var(--bots-quiet);
+}
+
+/* An odd one out in the pinned grid stands in the middle, as wide as the others. */
+.tile:last-child:nth-child(odd) {
+	grid-column: 1 / -1;
+	justify-self: center;
+	inline-size: calc(50% - 3px);
+}
+
+.more {
+	position: sticky;
+	inset-block-end: 8px;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	align-self: center;
+	gap: 6px;
+	padding: 6px 14px 6px 10px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--bots-accent);
+	color: #111;
+	font: var(--semantic-typography-ui-secondary);
+	cursor: pointer;
+	box-shadow: 0 0 14px 8px var(--bots-rail);
+}
+.more svg {
+	inline-size: 16px;
+	block-size: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.more:focus-visible {
+	outline: 2px solid var(--bots-text);
+}
+
+/* Collapsed: a strip of faces over a column of icons. The coding app hides the roster then and shows its own New and
+ * Search at the top; here the roster stays and those two are in the foot. */
+:root [data-coding-sidebar][data-collapsed] {
+	inline-size: 72px;
+	padding-inline: 0;
+}
+:root [data-coding-sidebar][data-collapsed] [data-coding-compact-top] {
+	display: none;
+}
+:root [data-coding-sidebar][data-collapsed] > :has([data-bots-rail]) {
+	content-visibility: visible;
+	min-block-size: 96px;
+}
+[data-coding-sidebar][data-collapsed] .rail {
+	gap: 10px;
+	padding-inline: 8px;
+	padding-block-start: 4px;
+}
+[data-coding-sidebar][data-collapsed] .rail :is(.top, .label, .rename, .words, .setup, .others) {
+	display: none;
+}
+[data-coding-sidebar][data-collapsed] :is(.grid, .list) {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+}
+[data-coding-sidebar][data-collapsed] .list[hidden] {
+	display: none;
+}
+[data-coding-sidebar][data-collapsed] section:has(> .list:not([hidden])) {
+	border-block-start: 1px solid var(--bots-line-soft);
+	padding-block-start: 10px;
+}
+[data-coding-sidebar][data-collapsed] .rail > section:first-of-type:not(ul ~ section) {
+	border: 0;
+	padding: 0;
+}
+[data-coding-sidebar][data-collapsed] :is(.tile, .tile:last-child:nth-child(odd), .row) {
+	inline-size: auto;
+}
+[data-coding-sidebar][data-collapsed] .link {
+	position: relative;
+	justify-content: center;
+	inline-size: 50px;
+	block-size: 50px;
+	box-sizing: border-box;
+	padding: 0;
+}
+[data-coding-sidebar][data-collapsed] .avatar {
+	inline-size: 34px;
+	block-size: 34px;
+}
+[data-coding-sidebar][data-collapsed] .link .dot {
+	position: absolute;
+	inset-block-end: 7px;
+	inset-inline-end: 7px;
+	inline-size: 9px;
+	block-size: 9px;
+	box-shadow: 0 0 0 3px var(--bots-rail);
+}
+[data-coding-sidebar][data-collapsed] .link .face > .dot {
+	inset-block-end: -1px;
+	inset-inline-end: -1px;
+}
+[data-coding-sidebar][data-collapsed] .star {
+	inline-size: 15px;
+	block-size: 15px;
+}
+[data-coding-sidebar][data-collapsed] .buttons {
+	align-items: center;
+	padding-block-start: 8px;
+}
+[data-coding-sidebar][data-collapsed] .buttons :is(a, button) {
+	justify-content: center;
+	inline-size: 40px;
+	padding: 0;
+	gap: 0;
+	font-size: 0;
+}
+[data-coding-sidebar][data-collapsed] .more {
+	padding: 7px;
+}
+[data-coding-sidebar][data-collapsed] .more span {
+	display: none;
+}
+
+.foot[data-compact] {
+	gap: 6px;
+	padding: 8px 0 0;
+}
+.foot[data-compact] > * {
+	order: 3;
+	margin: 0;
+}
+.foot[data-compact] > [aria-expanded],
+.foot[data-compact] > [aria-pressed]:last-child {
+	order: 0;
+}
+.foot[data-compact] > .footNew {
+	order: 1;
+}
+.foot[data-compact] > .footSearch {
+	order: 2;
+}
+.foot[data-compact] > .me {
+	order: 4;
+	margin-block-start: 4px;
+	padding: 0;
+}
+.foot[data-compact] > :last-child {
+	background: none;
+}
+
+/* The coding app tints the collapsed sidebar's top as its tab band, which this look doesn't have. */
+:root[data-bots-look] body [data-coding-sidebar][data-collapsed] {
+	background: var(--bots-rail);
+	border-image: none;
+}
+.foot[data-compact] > :not(.me) {
+	display: grid;
+	place-items: center;
+	inline-size: 34px;
+	block-size: 34px;
+}
+
+[data-coding-sidebar][data-collapsed] .buttons :is(a, button) {
+	block-size: 34px;
+	min-block-size: 34px;
+}
+
+.sectionName svg {
+	inline-size: 16px;
+	block-size: 16px;
+	vertical-align: -3px;
+	margin-inline-start: 2px;
+	opacity: 0;
+}
+.sectionName:is(:hover, :focus-visible) svg {
+	opacity: 1;
+}
+.sectionName[aria-expanded="false"] svg {
+	opacity: 1;
+	transform: rotate(-90deg);
+}
+.none {
+	margin: 0;
+	padding: 8px;
+	color: var(--bots-quiet);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+/* A phone's bar and what floats over its chat. */
+.bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	z-index: 2;
+}
+:root[data-bots-look] body .bar {
+	block-size: auto;
+	min-block-size: 0;
+	padding: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 8px) 14px 8px;
+	border: 0;
+	background: none;
+}
+.barTitle {
+	flex: 1;
+	min-inline-size: 0;
+}
+.chatName,
+.invite,
+.round,
+.bar [data-coding-rail-open] {
+	box-sizing: border-box;
+	block-size: 44px;
+	border: 1px solid var(--bots-line-strong);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--bots-raised) 94%, white);
+	color: var(--bots-text);
+	font: var(--semantic-typography-ui-primary);
+	box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+}
+.chatName {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	max-inline-size: 46vw;
+	padding: 0 16px 0 7px;
+}
+span.chatName {
+	padding-inline-start: 16px;
+}
+.chatName .name {
+	font: inherit;
+	font-weight: 500;
+}
+.invite {
+	padding: 0 16px;
+}
+.round {
+	position: relative;
+	display: grid;
+	place-items: center;
+	flex: none;
+	inline-size: 44px;
+	padding: 0;
+}
+.round svg {
+	inline-size: 20px;
+	block-size: 20px;
+}
+.round .dot {
+	position: absolute;
+	inset-block-start: 9px;
+	inset-inline-end: 9px;
+}
+.bar [data-coding-rail-open] {
+	position: relative;
+	inline-size: 44px;
+}
+.bar [data-coding-rail-open] svg {
+	display: none;
+}
+.bar [data-coding-rail-open]::before {
+	inline-size: 18px;
+	block-size: 8px;
+	border: solid var(--bots-text);
+	border-width: 2px 0;
+	border-radius: 0;
+	background: none;
+}
+:root[data-bots-unread] [data-coding-rail-open]::after {
+	content: "";
+	position: absolute;
+	inset: auto;
+	inset-block-start: 11px;
+	inset-inline-end: 10px;
+	inline-size: 8px;
+	block-size: 8px;
+	border-radius: 50%;
+	background: var(--bots-accent);
+}
+:is(.chatName, .invite, .round):focus-visible {
+	outline: 2px solid var(--bots-accent);
+}
+
+@media (width < 48rem) {
+	/* The chat runs under the bar and fades out behind it. */
+	:root[data-bots-look] :has(> .bar):has([data-bots-over]) > .bar {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline: 0;
+		pointer-events: none;
+	}
+	:root[data-bots-look] :has(> .bar):has([data-bots-over]) > .bar > * {
+		pointer-events: auto;
+	}
+	:root[data-bots-look] :has(> .bar):has([data-bots-over]) > .bar > .barTitle {
+		pointer-events: none;
+	}
+	:root[data-bots-look] :has(> .bar):has([data-bots-over]) > .bar::before {
+		content: "";
+		position: absolute;
+		inset: 0 0 -16px;
+		z-index: -1;
+		background: linear-gradient(var(--semantic-color-background-canvas) 25%, transparent);
+	}
+	:root[data-bots-look] :has([data-bots-over]) [data-transcript-scroller] > [data-selectable] {
+		padding-block-start: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 72px);
+	}
+	/* Invite is Share: the dock's own glyph would say it twice. */
+	:root[data-bots-look]:has([data-bots-invite]) [data-coding-here-share] {
+		display: none;
+	}
+	:root[data-bots-look] [data-coding-session] {
+		position: relative;
+	}
+	.floating {
+		position: absolute;
+		inset-block-start: 8px;
+		z-index: 2;
+	}
+	.floating[data-bots-floating="trr.bots.name"] {
+		inset-inline-start: 14px;
+	}
+	.floating[data-bots-floating="trr.bots.invite"] {
+		inset-inline-end: 14px;
+	}
+	.floating[data-bots-floating="trr.bots.views"] {
+		inset-inline-end: 14px;
+	}
+	[data-coding-session]:has([data-bots-invite]) .floating[data-bots-floating="trr.bots.views"] {
+		inset-inline-end: 98px;
+	}
+	.floating .invite {
+		min-inline-size: 76px;
+	}
+
+	/* The drawer, as a phone's roster: search at the start, the rest at the end, every bot one roomy row. */
+	:root[data-bots-look] body [data-coding-drawer-kept] {
+		background: var(--bots-rail);
+		border: 0;
+	}
+	.rail {
+		gap: 14px;
+	}
+	.top {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 3;
+		gap: 10px;
+		padding: 8px 6px 10px;
+		background: linear-gradient(var(--bots-rail) 80%, transparent);
+	}
+	.top > :first-child {
+		margin-inline-end: auto;
+	}
+	.top :is(button, a) {
+		inline-size: 44px;
+		block-size: 44px;
+		border: 1px solid var(--bots-line);
+		box-shadow: none;
+	}
+	.top :is(button, a) svg {
+		inline-size: 21px;
+		block-size: 21px;
+	}
+	.filter {
+		display: grid;
+		place-items: center;
+		padding: 0;
+	}
+	.filter svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.filter[aria-pressed="true"] {
+		background: var(--bots-accent);
+		color: #111;
+	}
+	.label {
+		margin-block-end: 4px;
+		padding-inline: 10px;
+		font: var(--semantic-typography-ui-primary);
+	}
+	.sectionName svg {
+		opacity: 1;
+	}
+	.pins {
+		list-style: none;
+		margin: -10px 0 0;
+		padding: 0 0 10px;
+		border-block-end: 1px solid var(--bots-line);
+	}
+	.row .link {
+		gap: 14px;
+		min-block-size: 52px;
+		padding: 6px 12px 6px 10px;
+		border-radius: 18px;
+	}
+	.row .name {
+		font: var(--semantic-typography-ui-primary);
+	}
+	.row .preview2 {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		clip-path: inset(50%);
+	}
+	.row .dot {
+		inline-size: 10px;
+		block-size: 10px;
+	}
+	.more {
+		padding: 9px 18px;
+		font: var(--semantic-typography-ui-primary);
+	}
+	.more svg {
+		order: 1;
+	}
+	.foot {
+		gap: 2px;
+		padding: 10px 14px calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 4px);
+	}
+	.foot .me {
+		font: var(--semantic-typography-ui-primary);
+	}
+}
+
+.footTools {
+	display: contents;
+}
+.foot[data-compact] > .footTools {
+	display: contents;
+}
+.foot[data-compact] > .footTools > * {
+	order: 3;
+	display: grid;
+	place-items: center;
+	inline-size: 34px;
+	block-size: 34px;
+}
+.foot:not([data-compact]):not(:has(> [aria-expanded])) > .footTools {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 5px 9px;
+	border: 1px solid var(--bots-line);
+	border-radius: 999px;
+	background: var(--bots-raised);
+}
+
+@media (width < 48rem) {
+	/* Under a host's bar: what floats over a chat fades it out, and stands above any other view. */
+	:root[data-bots-look]
+		[data-coding-session]:has([data-bots-floating])
+		[data-transcript-scroller]
+		> [data-selectable] {
+		padding-block-start: 72px;
+	}
+	[data-coding-session]:has([data-bots-floating]):not(:has([data-bots-over])) [data-coding-strip-form] {
+		padding-block-start: 60px;
+	}
+	[data-coding-session]:has([data-bots-floating]):has([data-bots-over])::before {
+		content: "";
+		position: absolute;
+		inset: 0 0 auto;
+		block-size: 72px;
+		z-index: 1;
+		pointer-events: none;
+		background: linear-gradient(var(--semantic-color-background-canvas) 25%, transparent);
+	}
+	:root[data-bots-unread] [data-shared-phone-bar] [data-coding-rail-open]::after {
+		inset-block-start: 3px;
+		inset-inline-end: 1px;
+		box-shadow: 0 0 0 2px var(--semantic-color-background-canvas);
+	}
+}

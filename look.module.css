@@ -1,0 +1,106 @@
+/* The dark look over Pi Roam's own pages, only while the root carries `data-bots-look` (theme.tsx). It hangs on the
+ * pages' data attributes; where one goes in a later Pi Roam, that part falls back to its own look. */
+/* The look's own colours; under a theme that writes its colours on the root itself (Omarchy's), that theme's. */
+:root[data-bots-look] {
+	--bots-rail: #0d0d0d;
+	--bots-eye: #111111;
+	--bots-hover: #191919;
+	--bots-field: #1a1a1a;
+	--bots-raised: #1c1c1c;
+	--bots-raised-hover: #2a2a2a;
+	--bots-selected: #262626;
+	--bots-own: #363636;
+	--bots-line-soft: #1e1e1e;
+	--bots-line: #303030;
+	--bots-line-strong: #3a3a3a;
+	--bots-quiet: #8c8c8c;
+	--bots-text: #f2f2f2;
+	--bots-accent: #6aa8ff;
+}
+:root[data-bots-look][style*="--semantic-color-background-canvas"] {
+	--bots-rail: var(--semantic-color-background-canvas);
+	--bots-hover: var(--semantic-color-background-fill-ghost-neutral-hover);
+	--bots-field: var(--semantic-color-background-surface);
+	--bots-raised: var(--semantic-color-background-surface);
+	--bots-raised-hover: var(--semantic-color-background-fill-secondary-hover);
+	--bots-selected: var(--semantic-color-background-fill-ghost-neutral-active);
+	--bots-own: var(--semantic-color-background-fill-secondary);
+	--bots-line-soft: var(--semantic-color-border-secondary);
+	--bots-line: var(--semantic-color-border-secondary);
+	--bots-line-strong: var(--semantic-color-border-primary);
+	--bots-quiet: var(--semantic-color-text-secondary);
+	--bots-text: var(--semantic-color-text-primary);
+	--bots-accent: var(--semantic-color-focus-ring);
+}
+
+:root[data-bots-look][data-color-scheme="dark"] {
+	--semantic-color-background-canvas: #111111;
+	--semantic-color-background-surface: #1c1c1c;
+	--semantic-color-text-primary: #f2f2f2;
+	--semantic-color-text-secondary: #8c8c8c;
+	--semantic-color-icon-primary: #f2f2f2;
+	--semantic-color-icon-secondary: #a8a8a8;
+	--semantic-color-border-primary: #3a3a3a;
+	--semantic-color-border-secondary: #1e1e1e;
+	--semantic-color-background-fill-secondary: #262626;
+	--semantic-color-background-fill-secondary-hover: #303030;
+	--semantic-color-background-fill-secondary-active: #3a3a3a;
+	--semantic-color-background-fill-primary: #f2f2f2;
+	--semantic-color-background-fill-primary-hover: #ffffff;
+	--semantic-color-background-fill-primary-active: #d6d6d6;
+	--semantic-color-text-on-primary-fill: #111111;
+	--semantic-color-icon-on-primary-fill: #111111;
+	--semantic-color-focus-ring: #6aa8ff;
+	--semantic-color-background-switch-selected: #14c56d;
+	--semantic-color-text-information: #d6d6d6;
+	--semantic-color-icon-information: #d6d6d6;
+	--semantic-color-border-information: #3a3a3a;
+	--semantic-dimension-radius-small: 10px;
+	--semantic-dimension-radius-medium: 16px;
+	--semantic-font-family-ui: Inter, "Adwaita Sans", "SF Pro Text", system-ui, sans-serif;
+	--semantic-font-family-prose: Inter, "Adwaita Sans", "SF Pro Text", system-ui, sans-serif;
+}
+
+:root[data-bots-look] [data-coding-sidebar] {
+	background: var(--bots-rail);
+}
+
+/* Answers in bubbles, notes of one run close together; the person's own lighter, at the end. */
+:root[data-bots-look] [data-transcript-answer] {
+	inline-size: fit-content;
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	padding: 10px 16px;
+	border-radius: 20px;
+	background: var(--bots-raised);
+	box-shadow: inset 0 0 0 1px var(--bots-line-soft);
+}
+:root[data-bots-look] [data-transcript-user] > :first-child {
+	border-radius: 22px;
+}
+:root[data-bots-look] [data-transcript-user="own"] > :first-child {
+	background: var(--bots-own);
+	color: var(--bots-text);
+}
+
+/* The composer as one rounded field. */
+:root[data-bots-look] [data-composer-field] {
+	border-radius: 26px;
+	background: var(--bots-field);
+	border-color: var(--bots-line);
+}
+:root[data-bots-look] [data-composer-send] {
+	border-radius: 50%;
+}
+
+/* A chat alone needs no band behind its one tab, and the foot of the sidebar already names the person. */
+:root[data-bots-look] [data-title-row="up"] [data-top-band] {
+	background: transparent;
+	--tab-edge: transparent;
+	--semantic-color-background-fill-selected: transparent;
+}
+@media (width >= 48rem) {
+	:root[data-bots-look]:has([data-bots-rail]) [data-title-bar] [data-account] {
+		display: none;
+	}
+}

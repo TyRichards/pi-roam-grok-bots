@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "trr.bots",
+	"version": "0.1.0",
+	"title": "Bots",
+	"description": "Turns the coding sidebar into a roster of bots: pinned bots, sections, characterful avatars, live status and a dark bubble-chat look, over ordinary Pi Roam sessions.",
+	"requires": ["pi.coding", "pi.sessions", "pi.transcript", "pi.commands", "pi.chrome", "pi.prompt", "pi.providers"]
+}

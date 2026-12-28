@@ -1,0 +1,174 @@
+// A phone's chat and drawer on a throwaway Pi, in a browser of its own and under a host's bar (as Radius draws one).
+import assert from "node:assert/strict";
+import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { after, before, it } from "node:test";
+import { fileURLToPath } from "node:url";
+import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
+import * as testing from "@earendil-works/pi-roam/v1/testing";
+
+const HERE = fileURLToPath(new URL("..", import.meta.url));
+const SHOTS = process.env.BOTS_SHOTS;
+const { DESKTOP, openPage, owner, PHONE, TEST_MODEL_PROVIDER, testModelProvider } = testing;
+const ANSWER =
+	"Maybe skip a slice of work today and go cut vocals on **Dot Matrix Game**. The mic chain notes are there.";
+let top: string;
+let page: Awaited<ReturnType<typeof openPage>> | undefined;
+
+/** A plugin standing in for a host with a phone bar of its own: a slot 48 px in for the page's menu button. */
+async function fakeHost(folder: string): Promise<string> {
+	const host = join(folder, "fake-host");
+	await mkdir(host);
+	const manifest = {
+		name: "trr.fake-host",
+		version: "0.1.0",
+		title: "Host",
+		description: "Host",
+		requires: ["pi.chrome"],
+	};
+	await writeFile(join(host, "plugin.json"), JSON.stringify(manifest));
+	await writeFile(join(host, "package.json"), JSON.stringify({ name: "fake-host", type: "module" }));
+	await writeFile(
+		join(host, "web.tsx"),
+		`import { defineFacet } from "@earendil-works/pi-roam/v1";
+import { HostPhoneRail } from "@earendil-works/pi-roam/v1/web/chrome";
+export default defineFacet((_host, self) => { self.contribute(HostPhoneRail, 48); });`,
+	);
+	return host;
+}
+
+before(async () => {
+	top = await mkdtemp(join(tmpdir(), "bots-"));
+	await cp(HERE, join(top, "grok-bots"), { recursive: true, filter: (path) => basename(path) !== "node_modules" });
+});
+after(async () => {
+	await page?.close(context);
+	await rm(top, { recursive: true, force: true });
+});
+
+async function open(plugins: readonly string[]) {
+	page = await openPage(
+		{
+			plugins: [join(top, "grok-bots"), TEST_MODEL_PROVIDER, ...plugins],
+			viewport: DESKTOP,
+			ownServer: "it makes sessions with workers",
+			as: async (server, ctx) => {
+				const { person } = await owner(server, ctx);
+				const me = { kind: "person", person, name: "Ty" } as const;
+				const { pi } = await testing.thingsStore(server.host, ctx);
+				await testModelProvider(server, { workspace: pi, by: me, script: [ANSWER] }, ctx);
+				return me;
+			},
+		},
+		context,
+	);
+	const { browser } = page;
+	const kit = {
+		browser,
+		shows: (selector: string) =>
+			browser.wait(`document.querySelector(${JSON.stringify(selector)})?.checkVisibility() === true`),
+		gone: (selector: string) => browser.wait(`document.querySelector(${JSON.stringify(selector)}) === null`),
+		pause: (ms: number) => browser.evaluate(`new Promise((done) => setTimeout(done, ${ms}))`),
+		shot: async (name: string) => {
+			await browser.evaluate("new Promise((done) => setTimeout(done, 600))");
+			if (SHOTS !== undefined) await browser.screenshot(`${SHOTS}/${name}.png`);
+		},
+	};
+	await page.open("/?app=pi.coding.app");
+	await kit.shows("[data-bots-create]:not([disabled])");
+	await browser.click("[data-bots-create]");
+	await browser.wait(
+		`document.querySelectorAll("[data-bot]").length === 7 && !document.querySelector("[data-bots-setup]")`,
+	);
+	for (const [bot, times] of [
+		["Money", 1],
+		["Chief", 5],
+	] as const) {
+		await browser.click(`[data-bot="${bot}"] a`);
+		await browser.wait(`document.querySelector("[data-bot-pill]")?.textContent === "${bot}"`);
+		for (let n = 1; n <= times; n++) {
+			await kit.shows("[data-composer-send]");
+			await browser.type("[data-message]", "What should I do next?");
+			await browser.click("[data-composer-send]");
+			await browser.wait(`document.querySelectorAll('[data-transcript-answer="final"]').length === ${n}`);
+		}
+		await kit.pause(500);
+	}
+	await browser.size(PHONE);
+	await kit.shows("[data-bots-chat-name]");
+	return kit;
+}
+
+it(
+	"floats the menu, the bot and Invite over the chat, and lists the bots in the drawer",
+	{ timeout: 100_000 },
+	async () => {
+		const { browser, shows, gone, shot } = await open([]);
+		assert.equal(await browser.evaluate(`document.querySelector("[data-bots-chat-name]").textContent`), "Chief");
+		await shows("[data-bots-bar] [data-coding-rail-open]");
+		await shows("[data-bots-bar] [data-bots-invite]");
+		await browser.evaluate(`document.documentElement.toggleAttribute("data-bots-unread", true)`);
+		await shot("p-chat");
+		await browser.click("[data-bots-invite]");
+		await shows("[data-sheet-frame]");
+		await shot("p-invite");
+		await browser.back();
+		await gone("[data-sheet-frame]");
+		await browser.click("[data-bots-views]");
+		await shows("[data-bots-open-view]");
+		await shot("p-views");
+		await browser.click("[data-bots-open-view]");
+		await shows("[data-bots-view-close]");
+		await shot("p-view");
+		await browser.click("[data-bots-view-close]");
+		await shows("[data-bots-views]");
+		await browser.click("[data-bots-chat-name]");
+		await shows("[data-bot-shape]");
+		await shot("p-edit");
+		await browser.back();
+		await gone("[data-bot-shape]");
+		await browser.click("[data-coding-rail-open]");
+		await shows("[data-coding-drawer] [data-bot]");
+		await shot("p-drawer");
+		await browser.click('[data-coding-drawer] [data-bot="Ebay"] a');
+		await browser.wait(
+			`document.querySelector("[data-bots-chat-name]")?.textContent === "Ebay" && !document.querySelector("[data-coding-drawer]")`,
+		);
+		await browser.evaluate(`document.querySelector("[data-coding-rail-open]").click()`);
+		await shows("[data-coding-drawer] [data-bots-new]");
+		await browser.evaluate(`document.querySelector("[data-coding-drawer] button[aria-label='New chat']").click()`);
+		await shows("[data-coding-start]");
+		await shot("p-start");
+		assert.deepEqual(browser.errors, []);
+		assert.deepEqual(page?.server.errors, []);
+		await page?.close(context);
+		page = undefined;
+	},
+);
+
+it("floats the bot and Invite below a host's own bar", { timeout: 100_000 }, async () => {
+	const { browser, shows, shot } = await open([await fakeHost(top)]);
+	await browser.evaluate(`(() => {
+		const { style } = document.documentElement;
+		for (const [name, value] of [["x", "96px"], ["y", "0px"], ["width", "294px"], ["height", "48px"]]) style.setProperty("--titlebar-area-" + name, value);
+		style.setProperty("--safe-area-inset-top", "48px");
+	})()`);
+	await shows("[data-bots-floating] [data-bots-chat-name]");
+	await shows("[data-bots-floating] [data-bots-invite]");
+	await browser.evaluate(`document.documentElement.toggleAttribute("data-bots-unread", true)`);
+	await shot("h-chat");
+	await browser.click("[data-bots-views]");
+	await browser.click("[data-bots-open-view]");
+	await shows("[data-bots-view-close]");
+	await shot("h-view");
+	await browser.click("[data-bots-view-close]");
+	await shows("[data-bots-views]");
+	await browser.click("[data-coding-rail-open]");
+	await shows("[data-coding-drawer] [data-bot]");
+	await browser.wait(`document.querySelector("[data-coding-drawer]").getBoundingClientRect().height > 600`);
+	await shot("h-drawer");
+	assert.deepEqual(browser.errors, []);
+	await page?.close(context);
+	page = undefined;
+});

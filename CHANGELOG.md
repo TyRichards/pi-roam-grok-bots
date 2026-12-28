@@ -1,0 +1,8 @@
+## [0.1.0]
+
+### Added
+- The bots' sidebar with a pinned grid, sections, live status, a bot editor and a dark chat look.
+- A switch for each model provider in Settings.
+- Other plugins' sidebar buttons, and the colors of a theme such as Omarchy's.
+- Collapsed, the sidebar is a strip of faces; "More unreads" jumps to a reply out of view; an odd pinned bot stands centered.
+- On a phone: the menu button with an unread dot, the bot and Invite float over the chat, its views are behind "⋯", and the drawer lists every bot as one row.

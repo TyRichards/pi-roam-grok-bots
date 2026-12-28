@@ -1,0 +1,49 @@
+# Bots
+
+Turns the coding sidebar into a roster of bots: pinned bots, sections, characterful avatars, live status and a dark bubble-chat look, over ordinary Pi Roam sessions.
+
+![The sidebar with a pinned bot and two sections](docs/desktop.png)
+
+| Collapsed | On a phone |
+| --- | --- |
+| ![The collapsed sidebar](docs/collapsed.png) | ![A chat and the drawer on a phone](docs/phone.png) |
+
+## Install
+Needs [Pi Roam](https://pi.dev/roam) 1.12 or newer.
+
+```sh
+git clone git@github.com:TyRichards/pi-roam-grok-bots.git
+pi-roam plugin install ./pi-roam-grok-bots
+```
+
+Pi Roam runs the plugin from that folder, so keep it. To update: `git pull`, then `pi-roam apply`. There is nothing to build and there are no packages to install.
+
+The bots it offers to create are `STARTERS` in `contract.ts`: change their names, colors and shapes there first if you want others.
+
+## Use
+- **Create my bots** in the sidebar makes Chief, Tremolo, Money, Paradox, Mission, Ebay and Family with blank instructions, on the model shown there. **+** makes one more.
+- Right-click a bot to pin or unpin it, move it to another section or edit it. Dragging works too.
+- A section is a name on a bot: type a new one in the editor to make it. It goes away with its last bot. Click a section's name to fold it, double-click (or F2) to rename it.
+- The pill above a chat opens its bot's editor: name, 14 shapes, 11 colors, section, pin, instructions.
+
+## Model providers on and off
+Settings lists every model provider with a switch. Off moves the provider into a project named "Switched-off providers" (kept out of the sidebar), so no other chat is offered its models or gets its sign-in; its id, sign-in and settings stay with it. On moves it back. A press on the row opens the provider's settings.
+
+Turning this plugin off doesn't turn providers back on: switch them on first, or use Move… on them in that project.
+
+## On a phone
+The menu button, the open bot and **Invite** (Share) float over the chat; a tap on the bot edits it, and ⋯ holds the chat's other views (files, terminals, changes, documents). Opened through Radius, whose bar stays on top, they float just below it. In the drawer, the button beside + shows unread bots only; press and hold a bot for its menu.
+
+## Off and on
+Everything is in this one plugin. Turned off on the Plugins page, Pi Roam's own sidebar, colors and theme come back and the bots are plain sessions. Turned on again, the bots are as they were: looks are the person's own marks on their sessions.
+
+## Good to know
+- It keeps the page dark while on, whatever the Theme setting says. With the Omarchy theme plugin on, that theme's colors win.
+- "Remove from bots" keeps the session and its chat.
+- The look hangs on Pi Roam's data attributes (`look.module.css`); an update may change some, and that part then falls back to the stock look.
+
+## Work on it
+`npm install --ignore-scripts`, then `npm run check` and `npm test` (Node 26.15.1 or newer, and Chrome or Chromium). `BOTS_SHOTS=/some/folder npm test` keeps screenshots.
+
+## License
+[MIT](LICENSE). An independent project, not made or endorsed by Earendil or xAI. The avatars are redrawn in the style of Grok's bots.
