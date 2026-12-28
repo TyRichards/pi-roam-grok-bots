@@ -1,4 +1,4 @@
-// A bot's answers in its avatar's colour. Which chats are bots' is the person's own marks, so the rules are made here from
+// A bot's answers in its avatar's colour, its Send too, and its name in the empty message box. Which chats are bots' is the person's own marks, so the rules are made here from
 // the list of bots; every other chat keeps the bubbles of look.module.css.
 import { useMemo } from "react";
 import type { Color } from "./contract.ts";
@@ -66,8 +66,20 @@ export function bubbleRules(bots: readonly Bot[]): string {
 	].join(" ");
 	return [
 		...bots.map((bot) => {
-			return `${chat(bot)} { --bots-bubble: ${bubbleOf(bot.look.color)}; }`;
+			const { color } = bot.look;
+			const bubble = bubbleOf(color);
+			// A white bot's Send is white: its arrow, unlike a text, reads dark on it.
+			const send =
+				color === "white"
+					? `--bots-send: ${LIGHT}; --bots-send-ink: #111;`
+					: `--bots-send: ${bubble}; --bots-send-ink: ${LIGHT};`;
+			return `${chat(bot)} { --bots-bubble: ${bubble}; ${send} --bots-asks: ${JSON.stringify(`Message ${bot.row.name}`)}; }`;
 		}),
+		// "Message Pi…" names the bot instead.
+		`${chats} [data-message][aria-placeholder^="Message Pi"][data-empty]:not([data-composing])::before { content: var(--bots-asks); }`,
+		// Nothing to send yet: Send in the bot's colour already, dimmed.
+		`${chats} [data-composer-field] [data-composer-send][data-disabled] { color: var(--bots-send-ink); opacity: 0.5; }`,
+		`${chats} [data-composer-field] [data-composer-send][data-disabled]::before { background: var(--bots-send); box-shadow: none; }`,
 		`${chats} [data-transcript-scroller] { ${ALL.map((name) => `--bots-page-${name}: var(--semantic-color-${name});`).join(" ")} --bots-ink: ${LIGHT}; }`,
 		`${chats} [data-transcript-answer] { ${inside} background: var(--bots-bubble); color: var(--bots-ink); }`,
 		// Code keeps the colours it is highlighted in, on the page's own ground.

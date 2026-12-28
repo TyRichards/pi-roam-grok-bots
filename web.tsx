@@ -7,6 +7,7 @@ import { CodingScreenTitle, RailFootView, RailView, SessionStripView } from "@ea
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { RoutineKind } from "./contract.ts";
 import { Foot } from "./foot.tsx";
+import { MessageBoxHold } from "./message-box.ts";
 import { messages } from "./messages.ts";
 import { Bar, ScreenTitle, Views } from "./phone.tsx";
 import { botsPlugin } from "./plugin.ts";
@@ -35,6 +36,7 @@ export default defineFacet((_host, self) => {
 	});
 	pageHold(self, LookHold);
 	pageHold(self, ChatTextHold);
+	pageHold(self, MessageBoxHold);
 	preferenceView(self, chatTextView);
 	self.contribute(Translations, messages.translations);
 });

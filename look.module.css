@@ -50,7 +50,8 @@
 	--bots-rail: #0d0d0d;
 	--bots-eye: #111111;
 	--bots-hover: #191919;
-	--bots-field: #1a1a1a;
+	--bots-field: #1f1f1f;
+	--bots-field-line: #464646;
 	--bots-raised: #1c1c1c;
 	--bots-raised-hover: #2a2a2a;
 	--bots-selected: #262626;
@@ -66,6 +67,7 @@
 	--bots-rail: var(--semantic-color-background-canvas);
 	--bots-hover: var(--semantic-color-background-fill-ghost-neutral-hover);
 	--bots-field: var(--semantic-color-background-surface);
+	--bots-field-line: var(--semantic-color-border-secondary);
 	--bots-raised: var(--semantic-color-background-surface);
 	--bots-raised-hover: var(--semantic-color-background-fill-secondary-hover);
 	--bots-selected: var(--semantic-color-background-fill-ghost-neutral-active);
@@ -163,16 +165,82 @@
 	--semantic-dimension-space-flow-small: 0.625rem;
 }
 
-/* The composer as one rounded field. */
+/* The composer: one slim row, the text between its round buttons, until the text needs a second line
+ * (`data-bots-tall`, message-box.ts); then the text on top at full width and the buttons in a row below. */
 :root[data-bots-look] [data-composer-field] {
-	border-radius: 26px;
+	--bots-round: 28px;
+	--bots-inset: 7px;
+	flex-direction: row;
+	align-items: center;
+	gap: 8px;
+	padding: var(--bots-inset);
+	border-radius: calc(var(--bots-round) / 2 + var(--bots-inset) + 1px);
 	background: var(--bots-field);
-	border-color: var(--bots-line);
+	border-color: var(--bots-field-line);
 }
-/* Its icons in quiet circles; Send a bright one once there is something to send. */
+@media (pointer: coarse) {
+	:root[data-bots-look] [data-composer-field] {
+		--bots-round: 34px;
+	}
+}
+:root[data-bots-look]
+	[data-composer-field]
+	> :has(> [data-composer-attach], > * [data-composer-send], > [data-composer-send], > [data-composer-stop]) {
+	display: contents;
+}
+:root[data-bots-look] [data-composer-field] > :has([data-message]) {
+	flex: 1;
+	min-inline-size: 0;
+	margin-inline: 0;
+}
+:root[data-bots-look] [data-composer-field] [data-composer-attach] {
+	order: -1;
+	margin-inline-end: 0;
+}
+:root[data-bots-look] [data-composer-field] [data-message] {
+	--bots-text-inset: 0px;
+	min-block-size: var(--bots-round);
+	padding-block: max(0px, (var(--bots-round) - 1lh) / 2);
+	padding-inline: var(--bots-text-inset);
+}
+:root[data-bots-look] [data-composer-field] [data-message]::before {
+	inset-inline: var(--bots-text-inset);
+}
+:root[data-bots-look] [data-composer-field][data-bots-tall] {
+	flex-direction: column;
+	align-items: stretch;
+	border-radius: 20px;
+}
+:root[data-bots-look]
+	[data-composer-field][data-bots-tall]
+	> :has(> [data-composer-attach], > * [data-composer-send], > [data-composer-send], > [data-composer-stop]) {
+	display: flex;
+	gap: 8px;
+}
+:root[data-bots-look] [data-composer-field][data-bots-tall] > :has([data-message]) {
+	flex: none;
+}
+:root[data-bots-look] [data-composer-field][data-bots-tall] [data-composer-attach] {
+	margin-inline-end: auto;
+}
+:root[data-bots-look] [data-composer-field][data-bots-tall] [data-message] {
+	--bots-text-inset: 5px;
+	padding-block: 2px;
+}
+/* Its icons in quiet circles; Send a bright one once there is something to send, in a bot's chat its colour. */
 :root[data-bots-look] [data-composer-field] [data-icon-button] {
+	flex: none;
 	border-radius: 50%;
 	color: var(--semantic-color-icon-secondary);
+}
+:root[data-bots-look] [data-composer-field] [data-icon-button],
+:root[data-bots-look] [data-composer-field] [data-icon-button]::before {
+	inline-size: var(--bots-round);
+	block-size: var(--bots-round);
+}
+:root[data-bots-look] [data-composer-field] [data-composer-attach] svg {
+	inline-size: 24px;
+	block-size: 24px;
 }
 :root[data-bots-look] [data-composer-field] [data-icon-button]::before {
 	background: color-mix(in srgb, var(--bots-text) 8%, transparent);
@@ -182,12 +250,12 @@
 	background: color-mix(in srgb, var(--bots-text) 16%, transparent);
 }
 :root[data-bots-look] [data-composer-field] :is([data-composer-send], [data-composer-stop]):not([data-disabled]) {
-	color: var(--semantic-color-background-canvas);
+	color: var(--bots-send-ink, var(--semantic-color-background-canvas));
 }
 :root[data-bots-look]
 	[data-composer-field]
 	:is([data-composer-send], [data-composer-stop]):not([data-disabled])::before {
-	background: var(--bots-text);
+	background: var(--bots-send, var(--bots-text));
 	box-shadow: none;
 }
 

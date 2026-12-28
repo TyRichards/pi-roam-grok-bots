@@ -7,6 +7,7 @@
 - Geist, the free font nearest to Grok's, and Grok's smaller gaps between paragraphs.
 
 ### Changed
+- The message box is one slim row, its text between + and Send, until the text needs a second line; then the buttons go below it. In a bot's chat Send has the bot's color and the empty box says its name.
 - A bot's answers are white on a deeper shade of its avatar's color, whatever the theme (gray for a white bot); other chats keep the plain bubble. No bubble has an outline.
 - The icons in the message box are in quiet circles, Send in a bright one once there is something to send.
 - The pill above a chat opens the panel; the editor is behind its gear.
