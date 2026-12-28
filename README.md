@@ -12,7 +12,7 @@ Turns the coding sidebar into a roster of bots: pinned bots, sections, character
 Needs [Pi Roam](https://pi.dev/roam) 1.12 or newer.
 
 ```sh
-git clone git@github.com:TyRichards/pi-roam-grok-bots.git
+git clone https://github.com/TyRichards/pi-roam-grok-bots.git
 pi-roam plugin install ./pi-roam-grok-bots
 ```
 
