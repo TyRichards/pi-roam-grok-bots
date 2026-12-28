@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Added
+- Drag a section by its name to another place; a line shows where a dragged section or bot lands.
 - A panel for the open bot: change its avatar, say what it is for (About), and give it routines, prompts sent on a schedule.
 - Projects in a group of their own in the sidebar, with a button to make one.
 - The chat's text size in your settings, Grok's 15 px unless you pick another.

@@ -890,6 +890,53 @@ span.chatName {
 	display: none;
 }
 
+/* A drag: what is dragged fades, a line shows where it would land. */
+.section,
+.row,
+.tile {
+	position: relative;
+}
+.section > .label {
+	cursor: grab;
+}
+[data-dragged] {
+	opacity: 0.4;
+}
+:is(.section, .row, .tile)[data-aim]::after {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	border-radius: 2px;
+	background: var(--bots-accent);
+	pointer-events: none;
+}
+:is(.section, .row)[data-aim]::after {
+	inset-inline: 4px;
+	block-size: 2px;
+}
+.row[data-aim="before"]::after {
+	inset-block-start: -1px;
+}
+.row[data-aim="after"]::after {
+	inset-block-end: -1px;
+}
+.section[data-aim="before"]::after {
+	inset-block-start: -10px;
+}
+.section[data-aim="after"]::after {
+	inset-block-end: -10px;
+}
+.tile[data-aim]::after {
+	inset-block: 6px;
+	inline-size: 2px;
+}
+.tile[data-aim="before"]::after {
+	inset-inline-start: -4px;
+}
+.tile[data-aim="after"]::after {
+	inset-inline-end: -4px;
+}
+
 /* The open bot's panel. */
 .panel {
 	position: fixed;

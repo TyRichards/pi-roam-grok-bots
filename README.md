@@ -24,7 +24,7 @@ The bots it offers to create are `STARTERS` in `contract.ts`: change their names
 
 ## Use
 - **Create my bots** in the sidebar makes Chief, Tremolo, Money, Paradox, Mission, Ebay and Family with blank instructions, on the model shown there. **+** makes one more.
-- Right-click a bot to pin or unpin it, move it to another section or edit it. Dragging works too.
+- Right-click a bot to pin or unpin it, move it to another section or edit it. Dragging works too: a bot to any place in any section, a section by its name.
 - A section is a name on a bot: type a new one in the editor to make it. It goes away with its last bot. Click a section's name to fold it, double-click (or F2) to rename it.
 - The pill above a chat shows or hides its bot's panel.
 

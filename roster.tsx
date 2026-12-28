@@ -39,7 +39,17 @@ import { useBubbles } from "./bubbles.ts";
 import { NEW_BOT, STARTERS } from "./contract.ts";
 import { EditBot, NewBot } from "./editor.tsx";
 import { Setup } from "./make.tsx";
-import { type Bot, placed, type Spot, sectionNames, sectionsOf, useBots, useSetLook } from "./marks.ts";
+import {
+	type Bot,
+	following,
+	placed,
+	placedSection,
+	type Spot,
+	sectionNames,
+	sectionsOf,
+	useBots,
+	useSetLook,
+} from "./marks.ts";
 import { messages } from "./messages.ts";
 import { BotPanel, usePanel } from "./panel.tsx";
 import { useParking } from "./providers.tsx";
@@ -47,7 +57,18 @@ import { useSheetOf } from "./sheet.ts";
 
 export function Roster({ model }: { readonly model: RailModel }) {
 	const { t } = useMessages(messages);
-	const { list, bots } = useBots(model.root);
+	const { list, bots: stored } = useBots(model.root);
+	// A move shows at once: its looks stand in for the stored ones until all are written.
+	const [moving, setMoving] = useState<ReadonlyMap<WorkspaceId, Bot["look"]>>();
+	const bots = useMemo(
+		() =>
+			moving === undefined
+				? stored
+				: stored
+						.map((bot) => ({ ...bot, look: moving.get(bot.row.row) ?? bot.look }))
+						.sort((a, b) => a.look.order - b.look.order || a.row.name.localeCompare(b.row.name)),
+		[stored, moving],
+	);
 	useHiddenBelow(bots);
 	useBubbles(bots);
 	const sheet = useSheet();
@@ -58,13 +79,23 @@ export function Roster({ model }: { readonly model: RailModel }) {
 	const action = useAction();
 	// The setup stays while it makes the bots, and after a failure halfway, though the first ones show already.
 	const [creating, setCreating] = useState(false);
-	const [dragged, setDragged] = useState<WorkspaceId>();
+	const [dragged, setDragged] = useState<Dragged>();
+	const [aim, setAim] = useState<Aim>();
+	const endDrag = () => {
+		setDragged(undefined);
+		setAim(undefined);
+	};
 	const names = sectionNames(bots);
 	/** Writes changed looks one after another; the list follows as each lands. */
-	const write = (changed: readonly Bot[]) =>
-		action.overlap(async (ctx) => {
+	const write = async (changed: readonly Bot[]) => {
+		if (changed.length === 0) return;
+		const mine = new Map([...(moving ?? []), ...changed.map(({ row, look }) => [row.row, look] as const)]);
+		setMoving(mine);
+		await action.overlap(async (ctx) => {
 			for (const { row, look } of changed) await setLook?.(row.row, look, ctx);
 		});
+		setMoving((now) => (now === mine ? undefined : now));
+	};
 	const move = (moved: WorkspaceId, spot: Spot) => write(placed(bots, moved, spot));
 	// The collapsed sidebar's "+" is in the foot, which another token draws: it asks here.
 	const { open } = sheet;
@@ -88,29 +119,81 @@ export function Roster({ model }: { readonly model: RailModel }) {
 		setEditing(bot.row.row);
 		sheet.open("edit");
 	};
-	/** What makes an element a place to drop the dragged bot; other drags (a file, a session's mention) pass by. */
-	const drop = (spot: Spot) => ({
-		onDragOver: (event: DragEvent) => {
-			if (dragged !== undefined) event.preventDefault();
-		},
-		onDrop: (event: DragEvent) => {
-			if (dragged === undefined) return;
-			event.preventDefault();
-			event.stopPropagation();
-			setDragged(undefined);
-			void move(dragged, spot);
-		},
-	});
+	/**
+	 * What makes an element a place to drop what is dragged: `aimed` says where a drop at the pointer would put it, or
+	 * that this is no place for it, and then the element around it is asked. Other drags (a file, a session's mention) pass by.
+	 */
+	const dropOn = (aimed: (dragged: Dragged, event: DragEvent<HTMLElement>) => (Aim & Drop) | undefined): DropProps => {
+		const at = (event: DragEvent<HTMLElement>) => (dragged === undefined ? undefined : aimed(dragged, event));
+		return {
+			onDragOver: (event) => {
+				const to = at(event);
+				if (to === undefined) return;
+				event.preventDefault();
+				event.stopPropagation();
+				if (to.on !== aim?.on || to.after !== aim.after) setAim({ on: to.on, after: to.after });
+			},
+			onDrop: (event) => {
+				const to = at(event);
+				if (to === undefined) return;
+				event.preventDefault();
+				event.stopPropagation();
+				endDrag();
+				void write(to.drop());
+			},
+		};
+	};
+	const aimOf = (on: string) => (aim?.on !== on ? undefined : aim.after ? "after" : "before");
+	const onBot = (bot: Bot) =>
+		dropOn((dragged, event) => {
+			if (dragged.kind !== "bot") return undefined;
+			if (dragged.bot === bot.row.row) return NOWHERE;
+			const { pinned, section } = bot.look;
+			const after = pastMiddle(event, pinned && !narrow ? "x" : "y");
+			return {
+				on: bot.row.row,
+				after,
+				drop: () =>
+					placed(bots, dragged.bot, {
+						pinned,
+						section: pinned ? undefined : section,
+						before: after ? following(bots, bot, dragged.bot) : bot.row.row,
+					}),
+			};
+		});
+	const onSection = (section: string, inside: readonly Bot[]) =>
+		dropOn((dragged, event) => {
+			const on = sectionKey(section);
+			if (dragged.kind === "section") {
+				if (dragged.section === section) return NOWHERE;
+				const after = pastMiddle(event, "y");
+				const order = [...sectionsOf(bots).keys()].filter((name) => name !== dragged.section);
+				const before = after ? order[order.indexOf(section) + 1] : section;
+				return {
+					on,
+					after,
+					drop: () => placedSection(bots, dragged.section, before),
+				};
+			}
+			// On its name a bot comes first, below its last one last.
+			const first = event.target instanceof Element && event.target.closest("h3") !== null;
+			const before = first ? inside.find(({ row }) => row.row !== dragged.bot)?.row.row : undefined;
+			return { on, after: !first, drop: () => placed(bots, dragged.bot, { pinned: false, section, before }) };
+		});
+	const onPins = dropOn((dragged) =>
+		dragged.kind !== "bot"
+			? undefined
+			: { on: PINS, after: true, drop: () => placed(bots, dragged.bot, { pinned: true }) },
+	);
+	const draggedBot = dragged?.kind === "bot";
 	const pinned = shown.filter(({ look }) => look.pinned);
 	const item = (bot: Bot) => (
 		<BotItem
 			bot={bot}
-			drag={{ start: () => setDragged(bot.row.row), end: () => setDragged(undefined) }}
-			drop={drop({
-				pinned: bot.look.pinned,
-				section: bot.look.pinned ? undefined : bot.look.section,
-				before: bot.row.row,
-			})}
+			aim={aimOf(bot.row.row)}
+			drag={{ start: () => setDragged({ kind: "bot", bot: bot.row.row }), end: endDrag }}
+			dragged={dragged?.kind === "bot" && dragged.bot === bot.row.row}
+			drop={onBot(bot)}
 			key={bot.row.row}
 			model={model}
 			onEdit={() => edit(bot)}
@@ -121,7 +204,16 @@ export function Roster({ model }: { readonly model: RailModel }) {
 		/>
 	);
 	return (
-		<nav aria-label={t("sidebar")} className={styles.rail} data-bots-rail="" ref={rail}>
+		<nav
+			aria-label={t("sidebar")}
+			className={styles.rail}
+			data-bots-rail=""
+			onDragLeave={(event) => {
+				if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)))
+					setAim(undefined);
+			}}
+			ref={rail}
+		>
 			<div className={styles.top}>
 				<CommandMenuButton />
 				{narrow ? (
@@ -150,19 +242,22 @@ export function Roster({ model }: { readonly model: RailModel }) {
 			{list.kind === "failed" ? <ErrorLine text={list.error} /> : null}
 			{narrow && onlyUnread && unread.length === 0 ? <p className={styles.none}>{t("noUnread")}</p> : null}
 			{narrow && pinned.length > 0 ? <h3 className={styles.label}>{t("pinnedLabel")}</h3> : null}
-			{pinned.length === 0 && dragged === undefined ? null : (
+			{pinned.length === 0 && !draggedBot ? null : (
 				<ul
 					aria-label={t("pinnedBots")}
 					className={narrow ? styles.pins : styles.grid}
-					data-drop={dragged === undefined ? undefined : ""}
-					{...drop({ pinned: true })}
+					data-drop={draggedBot ? "" : undefined}
+					{...onPins}
 				>
 					{pinned.map(item)}
 				</ul>
 			)}
 			{[...sectionsOf(shown)].map(([section, inside]) => (
 				<Section
-					drop={drop({ pinned: false, section })}
+					aim={aimOf(sectionKey(section))}
+					drag={{ start: () => setDragged({ kind: "section", section }), end: endDrag }}
+					dragged={dragged?.kind === "section" && dragged.section === section}
+					drop={onSection(section, inside)}
 					key={section}
 					name={section}
 					onRename={(next) =>
@@ -188,23 +283,49 @@ export function Roster({ model }: { readonly model: RailModel }) {
 				<NewBot onClose={sheet.close} order={nextOrder(bots)} root={model.root} sections={names} />
 			) : null}
 			{sheet.isOpen("edit") && edited !== undefined ? (
-				<EditBot bot={edited} key={edited.row.row} onClose={sheet.close} sections={names} />
+				<EditBot bot={edited} key={edited.row.row} last={nextOrder(bots)} onClose={sheet.close} sections={names} />
 			) : null}
 		</nav>
 	);
 }
 
+/** What is being dragged. */
+type Dragged =
+	| { readonly kind: "bot"; readonly bot: WorkspaceId }
+	| { readonly kind: "section"; readonly section: string };
+/** Where a line shows that it would land: before or after a bot (its id), a section (`sectionKey`) or the pins. */
+type Aim = { readonly on: string; readonly after: boolean };
+/** What a drop there writes. */
+type Drop = { readonly drop: () => readonly Bot[] };
+
+/** On what is dragged itself: it stays. */
+const NOWHERE: Aim & Drop = { on: "", after: false, drop: () => [] };
+const PINS = "pins";
+const sectionKey = (section: string) => `section ${section}`;
+
+/** Whether the pointer is in the second half of what the event is handled on. */
+function pastMiddle(event: DragEvent<HTMLElement>, axis: "x" | "y"): boolean {
+	const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+	return axis === "x" ? event.clientX > left + width / 2 : event.clientY > top + height / 2;
+}
+
 const nextOrder = (bots: readonly Bot[]) =>
 	bots.reduce((most, { look }) => Math.max(most, look.order + 1), STARTERS.length);
 
-/** A named section: a press on its name folds it, a double press renames it; a bot dropped on it moves in. */
+/** A named section: a press on its name folds it, a double press renames it, a drag of it moves it; a bot dropped on it moves in. */
 function Section({
 	name,
+	aim,
+	drag,
+	dragged,
 	drop,
 	onRename,
 	children,
 }: {
 	readonly name: string;
+	readonly aim: "before" | "after" | undefined;
+	readonly drag: DragProps;
+	readonly dragged: boolean;
 	readonly drop: DropProps;
 	readonly onRename: (name: string) => void;
 	readonly children: ReactNode;
@@ -218,9 +339,25 @@ function Section({
 		if (next !== undefined && next !== "" && next !== name) onRename(next);
 	};
 	return (
-		<section data-bots-section={name} {...drop}>
+		<section
+			className={styles.section}
+			data-aim={aim}
+			data-bots-section={name}
+			data-dragged={dragged ? "" : undefined}
+			{...drop}
+		>
 			{draft === undefined ? (
-				<h3 className={styles.label}>
+				<h3
+					className={styles.label}
+					draggable
+					onDragEnd={drag.end}
+					onDragStart={(event) => {
+						event.dataTransfer.effectAllowed = "move";
+						// Firefox starts no drag without data; no field takes this kind.
+						event.dataTransfer.setData("application/x-bots-section", name);
+						drag.start();
+					}}
+				>
 					<button
 						aria-expanded={open}
 						className={styles.sectionName}
@@ -446,13 +583,19 @@ function useHiddenBelow(bots: readonly Bot[]): void {
 	useSheetOf(rules.join("\n"));
 }
 
-type DropProps = { readonly onDragOver: (event: DragEvent) => void; readonly onDrop: (event: DragEvent) => void };
+type DragProps = { readonly start: () => void; readonly end: () => void };
+type DropProps = {
+	readonly onDragOver: (event: DragEvent<HTMLElement>) => void;
+	readonly onDrop: (event: DragEvent<HTMLElement>) => void;
+};
 
 function BotItem({
 	bot,
 	model,
 	sections,
+	aim,
 	drag,
+	dragged,
 	drop,
 	onEdit,
 	onMove,
@@ -461,7 +604,9 @@ function BotItem({
 }: {
 	readonly bot: Bot;
 	readonly sections: readonly string[];
-	readonly drag: { readonly start: () => void; readonly end: () => void };
+	readonly aim: "before" | "after" | undefined;
+	readonly drag: DragProps;
+	readonly dragged: boolean;
 	readonly drop: DropProps;
 	readonly onMove: (spot: Spot) => void;
 	readonly model: RailModel;
@@ -523,7 +668,9 @@ function BotItem({
 	return (
 		<li
 			className={grid ? styles.tile : styles.row}
+			data-aim={aim}
 			data-bot={row.name}
+			data-dragged={dragged ? "" : undefined}
 			data-unread={status === "unread" ? "" : undefined}
 			{...drop}
 		>

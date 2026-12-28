@@ -131,6 +131,46 @@ it("creates the seven bots, opens one, chats, edits it", { timeout: 110_000 }, a
 	})()`);
 	await browser.wait(`document.querySelectorAll('[data-bots-section="Side work"] [data-bot]').length === 2`);
 	assert.deepEqual(await bots('[data-bots-section="Side work"]'), ["Ebay", "Tremolo"]);
+	/** Drags `from` over the upper or lower part of `to`, looks, and drops it there. */
+	const drag = async (from: string, to: string, part: "upper" | "lower", name: string) => {
+		const fire = (type: string, on: string) =>
+			browser.evaluate(`(() => {
+				const on = document.querySelector(${JSON.stringify(on)});
+				const { left, top, width, height } = on.getBoundingClientRect();
+				const clientY = top + height * ${part === "upper" ? 0.2 : 0.8};
+				const init = { bubbles: true, cancelable: true, dataTransfer: new DataTransfer(), clientX: left + width / 2, clientY };
+				on.dispatchEvent(new DragEvent(${JSON.stringify(type)}, init));
+				return new Promise((done) => setTimeout(done, 100));
+			})()`);
+		await fire("dragstart", from);
+		await fire("dragover", to);
+		await shows(`[data-aim="${part === "upper" ? "before" : "after"}"]`);
+		await shot(name);
+		await fire("drop", to);
+		await fire("dragend", from);
+		await browser.wait(`document.querySelector("[data-aim], [data-dragged]") === null`);
+	};
+	const sections = () =>
+		browser.evaluate<string[]>(
+			`[...document.querySelectorAll("[data-bots-section]")].map((each) => each.dataset.botsSection)`,
+		);
+	assert.deepEqual(await sections(), ["Managers", "Side work"]);
+	// One down, onto the next one's lower half; then the whole section up.
+	await drag('[data-bot="Money"] a', '[data-bot="Paradox"]', "lower", "7a-bot-drag");
+	assert.deepEqual((await bots('[data-bots-section="Managers"]')).slice(0, 2), ["Paradox", "Money"]);
+	// Dropped on itself it stays.
+	await browser.evaluate(`(() => {
+		const bot = document.querySelector('[data-bot="Mission"] a');
+		const { left, bottom } = bot.getBoundingClientRect();
+		const fire = (type) => bot.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: new DataTransfer(), clientX: left + 9, clientY: bottom - 3 }));
+		const wait = () => new Promise((done) => setTimeout(done, 100));
+		fire("dragstart");
+		return wait().then(() => { fire("dragover"); fire("drop"); fire("dragend"); return wait(); });
+	})()`);
+	assert.deepEqual((await bots('[data-bots-section="Managers"]')).slice(0, 3), ["Paradox", "Money", "Mission"]);
+	await drag('[data-bots-section="Side work"] h3', '[data-bots-section="Managers"]', "upper", "7b-section-drag");
+	assert.deepEqual(await sections(), ["Side work", "Managers"]);
+	assert.deepEqual(await bots('[data-bots-section="Side work"]'), ["Ebay", "Tremolo"]);
 	await shot("7-sections");
 	await browser.evaluate(`document.querySelector("[data-bots-foot] > button:last-child").click()`);
 	await shows("[data-coding-sidebar][data-collapsed] [data-bot]");
@@ -150,6 +190,9 @@ it("creates the seven bots, opens one, chats, edits it", { timeout: 110_000 }, a
 	await page.browser.size(DESKTOP);
 	await page.open("/?app=pi.coding.app");
 	await browser.wait(`document.querySelectorAll('[data-bots-section="Side work"] [data-bot]').length === 2`);
+	// Kept over a reload.
+	assert.deepEqual(await sections(), ["Side work", "Managers"]);
+	assert.deepEqual((await bots('[data-bots-section="Managers"]')).slice(0, 2), ["Paradox", "Money"]);
 	assert.deepEqual(browser.errors, []);
 	// Turned off, the page is Pi Roam's own and the bots are plain sessions in its sidebar.
 	await rm(copy, { recursive: true });

@@ -83,7 +83,11 @@ export function sectionNames(bots: readonly Bot[]): readonly string[] {
 }
 
 /** Where a drag drops a bot: in the grid or a section, before a bot there or at its end. */
-export type Spot = { readonly pinned: boolean; readonly section?: string | undefined; readonly before?: WorkspaceId };
+export type Spot = {
+	readonly pinned: boolean;
+	readonly section?: string | undefined;
+	readonly before?: WorkspaceId | undefined;
+};
 
 /** The looks to write so `moved` stands at `spot`: its own, and each bot's whose number changes. */
 export function placed(bots: readonly Bot[], moved: WorkspaceId, spot: Spot): readonly Bot[] {
@@ -91,14 +95,37 @@ export function placed(bots: readonly Bot[], moved: WorkspaceId, spot: Spot): re
 	if (bot === undefined || spot.before === moved) return [];
 	const look = { ...bot.look, pinned: spot.pinned, section: spot.section ?? bot.look.section };
 	const rest = bots.filter((each) => each !== bot);
-	const inGroup = (each: Bot) =>
-		look.pinned ? each.look.pinned : !each.look.pinned && each.look.section === look.section;
 	const before = rest.findIndex(({ row }) => row.row === spot.before);
-	const at = before >= 0 ? before : rest.findLastIndex(inGroup) + 1 || rest.length;
-	const next = [...rest.slice(0, at), { ...bot, look }, ...rest.slice(at)];
-	return next
+	const at = before >= 0 ? before : rest.length;
+	return numbered(bots, [...rest.slice(0, at), { ...bot, look }, ...rest.slice(at)], [...sectionsOf(bots).keys()]);
+}
+
+/** The looks to write so section `moved` stands before section `before`, or last. */
+export function placedSection(bots: readonly Bot[], moved: string, before: string | undefined): readonly Bot[] {
+	if (before === moved) return [];
+	const rest = [...sectionsOf(bots).keys()].filter((section) => section !== moved);
+	const found = before === undefined ? -1 : rest.indexOf(before);
+	const at = found >= 0 ? found : rest.length;
+	return numbered(bots, bots, [...rest.slice(0, at), moved, ...rest.slice(at)]);
+}
+
+/** Those of `next` whose number changes when all are numbered through: the pinned ones, then section by section. */
+function numbered(bots: readonly Bot[], next: readonly Bot[], sections: readonly string[]): readonly Bot[] {
+	const inside = sectionsOf(next);
+	const names = [...sections, ...[...inside.keys()].filter((name) => !sections.includes(name))];
+	const all = [...next.filter(({ look }) => look.pinned), ...names.flatMap((name) => inside.get(name) ?? [])];
+	return all
 		.map((each, order) => (each.look.order === order ? each : { ...each, look: { ...each.look, order } }))
 		.filter((each) => bots.find(({ row }) => row === each.row)?.look !== each.look);
+}
+
+/** The bot after `target` in its group, `moved` itself passed over; `undefined`: `target` is the last. */
+export function following(bots: readonly Bot[], target: Bot, moved: WorkspaceId): WorkspaceId | undefined {
+	const { pinned, section } = target.look;
+	const group = bots.filter(
+		({ look, row }) => row.row !== moved && look.pinned === pinned && (pinned || look.section === section),
+	);
+	return group[group.indexOf(target) + 1]?.row.row;
 }
 
 /** Writes what a bot is for; `undefined` until the person's marks are held. */

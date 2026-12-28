@@ -25,10 +25,13 @@ const ONLY_INSTRUCTIONS = { kind: InstructionsKind };
 
 export function EditBot({
 	bot,
+	last,
 	sections,
 	onClose,
 }: {
 	readonly bot: Bot;
+	/** A number after every bot's: where one moved to another group stands, which leaves the groups in their order. */
+	readonly last: number;
 	readonly sections: readonly string[];
 	readonly onClose: () => void;
 }) {
@@ -48,7 +51,9 @@ export function EditBot({
 		const done = await action.run(async (ctx) => {
 			const wanted = name.trim();
 			if (next !== null && wanted !== "" && wanted !== bot.row.name) await rename?.setName({ name: wanted }, ctx);
-			await setLook?.(session, next === null ? null : tidy(next), ctx);
+			const tidied = next === null ? null : tidy(next);
+			const moves = tidied !== null && (tidied.section !== bot.look.section || tidied.pinned !== bot.look.pinned);
+			await setLook?.(session, moves ? { ...tidied, order: last } : tidied, ctx);
 		});
 		if (done.kind === "done") onClose();
 	};
