@@ -1,10 +1,13 @@
 ## [Unreleased]
 
 ### Added
+- A panel for the open bot: change its avatar, say what it is for (About), and give it routines, prompts sent on a schedule.
+- Projects in a group of their own in the sidebar, with a button to make one.
 - The chat's text size in your settings, Grok's 15 px unless you pick another.
 - Geist, the free font nearest to Grok's, and Grok's smaller gaps between paragraphs.
 
 ### Changed
+- The pill above a chat opens the panel; the editor is behind its gear.
 - In a small window the sidebar stays beside the chat: it narrows with the window, folds to the bots' faces below 640 px and opens again with room. The phone's drawer starts at 480 px, not 768. The same through Radius.
 
 ## [0.1.0]

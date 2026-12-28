@@ -1,11 +1,13 @@
 // The sidebar (`RailView`): search and "+" at the top, the pinned bots in a grid, the managers as rows with what they
-// last did, then every other chat through the coding app's own sections, so projects, pins, folds and row menus work as
+// last did, then the projects and every other chat through the coding app's own sections, so projects, pins, folds and row menus work as
 // they always do. A bot's right-click (or its pill above the chat) opens its editor.
 import { ContextMenu, IconButton } from "@earendil-works/elanor-react";
-import { sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
+import { mayMake, sessionOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { CodingApp, Project } from "@earendil-works/pi-roam/v1/coding";
+import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	AddIcon,
+	AddThing,
 	ErrorLine,
 	homePath,
 	KeyboardArrowDownIcon,
@@ -15,6 +17,7 @@ import {
 	useNarrowViewport,
 	usePreHold,
 	useSheet,
+	useWorkspace,
 } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
 import { CommandMenuButton } from "@earendil-works/pi-roam/v1/web/commands";
@@ -32,11 +35,12 @@ import {
 import { createPortal } from "react-dom";
 import { Avatar } from "./avatar.tsx";
 import styles from "./bots.module.css";
-import { EDIT_BOT, NEW_BOT, STARTERS } from "./contract.ts";
+import { NEW_BOT, STARTERS } from "./contract.ts";
 import { EditBot, NewBot } from "./editor.tsx";
 import { Setup } from "./make.tsx";
 import { type Bot, placed, type Spot, sectionNames, sectionsOf, useBots, useSetLook } from "./marks.ts";
 import { messages } from "./messages.ts";
+import { BotPanel, usePanel } from "./panel.tsx";
 import { useParking } from "./providers.tsx";
 import { useSheetOf } from "./sheet.ts";
 
@@ -67,16 +71,8 @@ export function Roster({ model }: { readonly model: RailModel }) {
 		window.addEventListener(NEW_BOT, ask);
 		return () => window.removeEventListener(NEW_BOT, ask);
 	}, [open]);
-	useEffect(() => {
-		const ask = (event: Event) => {
-			if (!(event instanceof CustomEvent)) return;
-			setEditing(event.detail);
-			open("edit");
-		};
-		window.addEventListener(EDIT_BOT, ask);
-		return () => window.removeEventListener(EDIT_BOT, ask);
-	}, [open]);
 	const narrow = useNarrowViewport();
+	const panel = usePanel();
 	const [onlyUnread, setOnlyUnread] = useState(false);
 	const unread = bots.filter(({ row }) => markOf(row) === "unread");
 	// The phone's menu button is another plugin's or the host's: its dot is drawn from here.
@@ -116,6 +112,7 @@ export function Roster({ model }: { readonly model: RailModel }) {
 			key={bot.row.row}
 			model={model}
 			onEdit={() => edit(bot)}
+			panel={panel}
 			onMove={(spot) => void move(bot.row.row, spot)}
 			rail={rail}
 			sections={names}
@@ -182,6 +179,7 @@ export function Roster({ model }: { readonly model: RailModel }) {
 				<Setup bots={bots} onBusy={setCreating} root={model.root} />
 			) : null}
 			<Buttons model={model} />
+			<Projects model={model} />
 			<OtherChats model={model} />
 			<MoreUnreads bots={bots} rail={rail} />
 			{sheet.isOpen("new") ? (
@@ -336,36 +334,100 @@ function Buttons({ model }: { readonly model: RailModel }) {
 	);
 }
 
-/** The coding app's own groups (Pinned, the tree, Archive) under one fold. */
-function OtherChats({ model }: { readonly model: RailModel }) {
-	const { t } = useMessages(messages);
+/** A group of the coding app's own rows under a fold, with a "+" for one more where the person may make it. */
+function Group({
+	title,
+	add,
+	onAdd,
+	children,
+	...data
+}: {
+	readonly title: string;
+	readonly add: string;
+	readonly onAdd: (() => void) | undefined;
+	readonly children: ReactNode;
+	readonly [data: `data-${string}`]: string;
+}) {
 	const [open, setOpen] = useState(true);
 	return (
-		<section className={styles.others} data-bots-others="">
+		<section className={styles.others} {...data}>
 			<div className={styles.othersHead}>
 				<button aria-expanded={open} className={styles.fold} onClick={() => setOpen(!open)} type="button">
 					<KeyboardArrowDownIcon />
-					{t("otherChats")}
+					{title}
 				</button>
-				<IconButton
-					aria-label={t("newChat")}
-					density="compact"
-					hierarchy="tertiary"
-					onClick={() => navigate(homePath(["~new", model.root], CodingApp))}
-				>
-					<AddIcon />
-				</IconButton>
-			</div>
-			<div data-coding-browse="" hidden={!open}>
-				{model.sections.map(({ part, slot, component: Section }) =>
-					slot === "body" ? (
-						<section data-coding-section={part} key={part}>
-							<Section model={model} root={model.root} />
-						</section>
-					) : null,
+				{onAdd === undefined ? null : (
+					<IconButton aria-label={add} density="compact" hierarchy="tertiary" onClick={onAdd} title={add}>
+						<AddIcon />
+					</IconButton>
 				)}
 			</div>
+			<div data-coding-browse="" hidden={!open}>
+				{children}
+			</div>
 		</section>
+	);
+}
+
+/** The coding app's tree of places and sessions. */
+const TREE = "pi.coding.places";
+const LEVEL = ["children", "makes"] as const;
+
+/**
+ * The projects, each a folder of its chats: the coding app's own tree, of which this shows the places and "Other chats"
+ * the rest (bots.module.css), so folds, menus and drags work as they always do.
+ */
+function Projects({ model }: { readonly model: RailModel }) {
+	const { t } = useMessages(messages);
+	const sheet = useSheet();
+	const parking = useParking();
+	const root = useWorkspace(model.root, LEVEL);
+	const tree = model.sections.find(({ slot, part }) => slot === "body" && part === TREE);
+	if (tree === undefined || root.kind !== "ready") return null;
+	const { children, makes } = root.held.data;
+	const any = children.rows.some(({ kind, workspace }) => kind !== SessionWorkspace.name && workspace !== parking);
+	const may = mayMake(makes, Project);
+	if (!any && !may) return null;
+	const Tree = tree.component;
+	return (
+		<Group
+			add={t("newProject")}
+			data-bots-projects=""
+			onAdd={may ? () => sheet.open("project") : undefined}
+			title={t("projects")}
+		>
+			{any ? <Tree model={model} root={model.root} /> : <p className={styles.none}>{t("noProjects")}</p>}
+			{sheet.isOpen("project") ? (
+				<AddThing
+					onAdded={sheet.close}
+					onClose={sheet.close}
+					opens
+					start={{ kind: Project.name }}
+					workspace={model.root}
+				/>
+			) : null}
+		</Group>
+	);
+}
+
+/** The coding app's other groups: Pinned, the chats in no project, Archive. */
+function OtherChats({ model }: { readonly model: RailModel }) {
+	const { t } = useMessages(messages);
+	return (
+		<Group
+			add={t("newChat")}
+			data-bots-others=""
+			onAdd={() => navigate(homePath(["~new", model.root], CodingApp))}
+			title={t("otherChats")}
+		>
+			{model.sections.map(({ part, slot, component: Section }) =>
+				slot === "body" ? (
+					<section data-coding-section={part} key={part}>
+						<Section model={model} root={model.root} />
+					</section>
+				) : null,
+			)}
+		</Group>
 	);
 }
 
@@ -376,8 +438,10 @@ function useHiddenBelow(bots: readonly Bot[]): void {
 		const session = `[data-coding-item-of="session"]:has([data-coding-row="${id}"])`;
 		return `:is(${session}, [data-coding-pinned-item="${id}"])`;
 	});
-	if (parking !== undefined) hidden.push(`[data-coding-item-of="place"]:has([data-coding-row="${parking}"])`);
-	useSheetOf(hidden.map((row) => `[data-bots-others] ${row} { display: none; }`).join("\n"));
+	const rules = hidden.map((row) => `[data-bots-others] ${row} { display: none; }`);
+	if (parking !== undefined)
+		rules.push(`[data-coding-item-of="place"]:has(> * [data-coding-row="${parking}"]) { display: none; }`);
+	useSheetOf(rules.join("\n"));
 }
 
 type DropProps = { readonly onDragOver: (event: DragEvent) => void; readonly onDrop: (event: DragEvent) => void };
@@ -390,6 +454,7 @@ function BotItem({
 	drop,
 	onEdit,
 	onMove,
+	panel,
 	rail,
 }: {
 	readonly bot: Bot;
@@ -399,6 +464,7 @@ function BotItem({
 	readonly onMove: (spot: Spot) => void;
 	readonly model: RailModel;
 	readonly onEdit: () => void;
+	readonly panel: ReturnType<typeof usePanel>;
 	readonly rail: React.RefObject<HTMLElement | null>;
 }) {
 	const { t } = useMessages(messages);
@@ -481,7 +547,10 @@ function BotItem({
 					</ContextMenu.Positioner>
 				</ContextMenu.Portal>
 			</ContextMenu.Root>
-			{selected ? <Pill bot={bot} onEdit={onEdit} rail={rail} /> : null}
+			{selected ? <Pill bot={bot} onOpen={panel.toggle} open={panel.open} rail={rail} /> : null}
+			{selected && panel.open ? (
+				<BotPanel bot={bot} key={row.row} onClose={panel.close} onSettings={onEdit} />
+			) : null}
 		</li>
 	);
 }
@@ -500,16 +569,18 @@ function Doing({ status, row: { row } }: { readonly status: ReturnType<typeof ma
 }
 
 /**
- * The open bot's face and name, floating at the top of its chat; a press edits it. Drawn over the page, centred on what
+ * The open bot's face and name, floating at the top of its chat; a press shows or hides its panel. Drawn over the page, centred on what
  * the sidebar leaves. A phone names the chat in its own bar.
  */
 function Pill({
 	bot,
-	onEdit,
+	open,
+	onOpen,
 	rail,
 }: {
 	readonly bot: Bot;
-	readonly onEdit: () => void;
+	readonly open: boolean;
+	readonly onOpen: () => void;
 	readonly rail: React.RefObject<HTMLElement | null>;
 }) {
 	const { t } = useMessages(messages);
@@ -525,11 +596,12 @@ function Pill({
 	if (narrow) return null;
 	return createPortal(
 		<button
-			aria-label={t("edit", bot.row.name)}
+			aria-expanded={open}
+			aria-label={t("openPanel", bot.row.name)}
 			className={styles.pill}
 			data-bot-pill=""
-			onClick={onEdit}
-			style={{ insetInlineStart: `calc(${start}px + (100vw - ${start}px) / 2)` }}
+			onClick={onOpen}
+			style={{ insetInlineStart: `calc(${start}px + (100vw - ${start}px - var(--bots-panel-beside, 0px)) / 2)` }}
 			type="button"
 		>
 			<Avatar look={bot.look} size={22} />

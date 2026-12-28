@@ -1,16 +1,18 @@
 // The page: the bots' sidebar and foot in the coding app's place, and the look over every page. All of it is
 // contributions, so turning the plugin off gives Pi Roam's own back.
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
-import { Components, componentOf, PiSettings, pageHold } from "@earendil-works/pi-roam/v1/web";
+import { Components, componentOf, PiSettings, pageHold, thingPage } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarView } from "@earendil-works/pi-roam/v1/web/chrome";
 import { CodingScreenTitle, RailFootView, RailView, SessionStripView } from "@earendil-works/pi-roam/v1/web/coding";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
+import { RoutineKind } from "./contract.ts";
 import { Foot } from "./foot.tsx";
 import { messages } from "./messages.ts";
 import { Bar, ScreenTitle, Views } from "./phone.tsx";
 import { botsPlugin } from "./plugin.ts";
 import { ProviderSwitches } from "./providers.tsx";
 import { Roster } from "./roster.tsx";
+import { ClockIcon, RoutineMake } from "./routines.tsx";
 import { ChatTextHold, chatTextView } from "./text-size.tsx";
 import { LookHold } from "./theme.tsx";
 
@@ -25,6 +27,12 @@ export default defineFacet((_host, self) => {
 	self.contribute(PiSettings, [
 		{ slot: "things", part: botsPlugin.id("providers"), order: 10, component: ProviderSwitches },
 	]);
+	thingPage(self, RoutineKind, {
+		title: messages.message("routine"),
+		icon: ClockIcon,
+		views: [],
+		make: { component: RoutineMake },
+	});
 	pageHold(self, LookHold);
 	pageHold(self, ChatTextHold);
 	preferenceView(self, chatTextView);

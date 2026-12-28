@@ -4,6 +4,8 @@ Turns the coding sidebar into a roster of bots: pinned bots, sections, character
 
 ![The sidebar with a pinned bot and two sections](docs/desktop.png)
 
+![A bot's panel beside its chat, a routine having just run](docs/panel.png)
+
 | Collapsed | On a phone |
 | --- | --- |
 | ![The collapsed sidebar](docs/collapsed.png) | ![A chat and the drawer on a phone](docs/phone.png) |
@@ -24,7 +26,19 @@ The bots it offers to create are `STARTERS` in `contract.ts`: change their names
 - **Create my bots** in the sidebar makes Chief, Tremolo, Money, Paradox, Mission, Ebay and Family with blank instructions, on the model shown there. **+** makes one more.
 - Right-click a bot to pin or unpin it, move it to another section or edit it. Dragging works too.
 - A section is a name on a bot: type a new one in the editor to make it. It goes away with its last bot. Click a section's name to fold it, double-click (or F2) to rename it.
-- The pill above a chat opens its bot's editor: name, 14 shapes, 11 colors, section, pin, instructions.
+- The pill above a chat shows or hides its bot's panel.
+
+## A bot's panel
+It stands beside the chat from 1100 px of window on, over the chat below that, and is a sheet on a phone.
+- **Avatar**: press the face to pick one of 14 shapes and 11 colors. **Reset** goes back to how it was when you opened the picker.
+- **About**: a note on what the bot is for. It is yours alone and the bot never reads it.
+- **Routines**: prompts sent to the bot on a schedule, on the days and at the time you pick or every hour, each with a switch. Press one to change it, run it now or delete it.
+- The gear opens Bot settings: name, section, pin, instructions, Remove from bots.
+
+A routine's prompt lands in the bot's own chat and starts it like a message, using its model as any message does. Times follow the time zone of the browser that made it. Pi has to be running: a time missed by up to 6 hours runs once when Pi is back, an older one is skipped. It runs only while whoever set it last may write in that chat, and not while the bot is archived. Schedules only: no webhooks.
+
+## Projects
+Pi Roam's own projects, in a group above Other chats: each a folder holding its chats, which start in its folder on disk. **+** makes one; a project's right-click menu has the rest (new chat in it, rename, share, archive), and a chat's **Move…** puts it in one.
 
 ## Chat text size
 Your settings (your name at the foot of the sidebar), Preferences, Bots: Small (14 px), Like Grok (15 px, the default), Pi's own (16 px) or Large (18 px). It sizes messages and the box you write in, for you on every device.
@@ -40,10 +54,10 @@ Beside a tiled window the sidebar stays: it narrows as the chat needs the room (
 Pi Roam itself turns into a phone at 768 px and has no setting for it, so the plugin moves that breakpoint for the whole page (`breakpoint.ts`). Through Radius it is the same, below the bar Radius keeps at the top.
 
 ## On a phone
-The menu button, the open bot and **Invite** (Share) float over the chat; a tap on the bot edits it, and ⋯ holds the chat's other views (files, terminals, changes, documents). Opened through Radius, whose bar stays on top, they float just below it. In the drawer, the button beside + shows unread bots only; press and hold a bot for its menu.
+The menu button, the open bot and **Invite** (Share) float over the chat; a tap on the bot opens its panel, and ⋯ holds the chat's other views (files, terminals, changes, documents). Opened through Radius, whose bar stays on top, they float just below it. In the drawer, the button beside + shows unread bots only; press and hold a bot for its menu.
 
 ## Off and on
-Everything is in this one plugin. Turned off on the Plugins page, Pi Roam's own sidebar, colors and theme come back and the bots are plain sessions. Turned on again, the bots are as they were: looks are the person's own marks on their sessions.
+Everything is in this one plugin. Turned off on the Plugins page, Pi Roam's own sidebar, colors and theme come back and the bots are plain sessions. Turned on again, the bots are as they were: looks are the person's own marks on their sessions. Routines don't run while it is off.
 
 ## Good to know
 - It keeps the page dark while on, whatever the Theme setting says. With the Omarchy theme plugin on, that theme's colors win.

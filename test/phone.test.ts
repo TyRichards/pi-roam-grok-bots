@@ -124,10 +124,16 @@ it(
 		await browser.click("[data-bots-view-close]");
 		await shows("[data-bots-views]");
 		await browser.click("[data-bots-chat-name]");
+		await shows("[data-bot-panel-settings]");
+		await shot("p-panel");
+		await browser.click("[data-bot-panel-settings]");
 		await shows("[data-bot-shape]");
 		await shot("p-edit");
 		await browser.back();
 		await gone("[data-bot-shape]");
+		await browser.evaluate("new Promise((done) => setTimeout(done, 400))");
+		if (await browser.evaluate(`document.querySelector("[data-bot-panel]") !== null`)) await browser.back();
+		await gone("[data-bot-panel]");
 		await browser.click("[data-coding-rail-open]");
 		await shows("[data-coding-drawer] [data-bot]");
 		await shot("p-drawer");

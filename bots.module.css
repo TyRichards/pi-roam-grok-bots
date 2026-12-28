@@ -882,3 +882,302 @@ span.chatName {
 		box-shadow: 0 0 0 2px var(--semantic-color-background-canvas);
 	}
 }
+
+/* One tree in two groups: the root's places under Projects, the rest of its rows under Other chats. */
+[data-bots-projects] [data-coding-places] > * > ul > :not([data-coding-item-of="place"]),
+[data-bots-projects] [data-coding-places] > * > :not(ul),
+[data-bots-others] [data-coding-places] > * > ul > [data-coding-item-of="place"] {
+	display: none;
+}
+
+/* The open bot's panel. */
+.panel {
+	position: fixed;
+	inset-block: 0;
+	inset-inline-end: 0;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	inline-size: min(var(--bots-panel, 340px), 100vw);
+	overflow-y: auto;
+	border-inline-start: 1px solid var(--bots-line-soft);
+	background: var(--bots-rail);
+	color: var(--bots-text);
+}
+.panel[data-bot-panel="over"] {
+	border-color: var(--bots-line);
+	border-start-start-radius: 20px;
+	border-end-start-radius: 20px;
+	box-shadow: -12px 0 32px rgb(0 0 0 / 0.45);
+}
+.panelTop {
+	display: flex;
+	flex: none;
+	justify-content: space-between;
+	padding: 10px 12px 0;
+}
+.panelButton {
+	display: grid;
+	place-items: center;
+	inline-size: 34px;
+	block-size: 34px;
+	padding: 0;
+	border: 1px solid var(--bots-line);
+	border-radius: 50%;
+	background: var(--bots-raised);
+	color: var(--bots-text);
+	cursor: pointer;
+}
+.panelButton svg {
+	inline-size: 18px;
+	block-size: 18px;
+}
+.panelButton:hover {
+	background: var(--bots-raised-hover);
+}
+.panelBody {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+	padding: 8px 14px 24px;
+}
+.panelBody[data-bot-panel="sheet"] {
+	padding: 0;
+}
+.panelBody > .panelButton {
+	position: absolute;
+}
+.panelFace {
+	display: grid;
+	place-items: center;
+}
+.faceButton {
+	position: relative;
+	padding: 6px;
+	border: 0;
+	border-radius: 24px;
+	background: none;
+	cursor: pointer;
+}
+.faceButton > svg:last-child {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	inline-size: 24px;
+	block-size: 24px;
+	color: #fff;
+	opacity: 0;
+}
+.faceButton:is(:hover, :focus-visible, [data-popup-open]) > svg:last-child {
+	opacity: 1;
+}
+.faceButton:is(:hover, :focus-visible, [data-popup-open]) .avatar {
+	filter: brightness(0.35);
+}
+.panelName {
+	margin: -8px 0 0;
+	text-align: center;
+	overflow-wrap: anywhere;
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 500;
+}
+.panelSection {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.panelSection h3 {
+	margin: 0;
+	padding-inline: 10px;
+	color: var(--bots-quiet);
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 400;
+}
+.panelSection p {
+	margin: 0;
+	padding-inline: 10px;
+}
+.panelHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-block-size: 24px;
+}
+.quietButton {
+	display: grid;
+	place-items: center;
+	padding: 3px 8px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: var(--bots-quiet);
+	font: var(--semantic-typography-ui-secondary);
+	cursor: pointer;
+}
+.quietButton svg {
+	inline-size: 18px;
+	block-size: 18px;
+}
+.quietButton:hover:not(:disabled) {
+	background: var(--bots-selected);
+	color: var(--bots-text);
+}
+.quietButton:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+.card {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+	box-sizing: border-box;
+	inline-size: 100%;
+	margin: 0;
+	padding: 11px 13px;
+	border: 1px solid var(--bots-line-soft);
+	border-radius: 16px;
+	background: var(--bots-raised);
+	color: var(--bots-text);
+	font: var(--semantic-typography-ui-secondary);
+	text-align: start;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	list-style: none;
+}
+button.card {
+	cursor: text;
+}
+button.card:hover {
+	border-color: var(--bots-line);
+}
+.card[data-empty] {
+	color: var(--bots-quiet);
+}
+ul.card {
+	gap: 2px;
+	padding: 5px;
+	white-space: normal;
+}
+.routine {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	box-sizing: border-box;
+	inline-size: 100%;
+	padding-inline-end: 8px;
+	border-radius: 12px;
+}
+.routine:hover {
+	background: var(--bots-raised-hover);
+}
+.routineOpen {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 10px;
+	min-inline-size: 0;
+	padding: 7px 8px;
+	border: 0;
+	border-radius: 12px;
+	background: none;
+	color: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+.clock {
+	flex: none;
+	inline-size: 18px;
+	block-size: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.routineOpen .clock {
+	color: var(--bots-quiet);
+}
+:is(.panelButton, .faceButton, .quietButton, .card, .routineOpen, .days button):focus-visible {
+	outline: 2px solid var(--bots-accent);
+}
+.facePicker {
+	box-sizing: border-box;
+	inline-size: min(330px, 100vw - 24px);
+	padding: 0;
+	border: 1px solid var(--bots-line);
+	border-radius: 18px;
+	background: var(--bots-raised);
+	color: var(--bots-text);
+}
+.facePickerTop {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 9px 10px 9px 16px;
+	border-block-end: 1px solid var(--bots-line);
+	font: var(--semantic-typography-ui-secondary);
+}
+.facePickerBody {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: 14px 10px 18px;
+}
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+.form p {
+	margin: 0;
+}
+.repeats {
+	display: flex;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.days {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.days button {
+	inline-size: 36px;
+	block-size: 36px;
+	padding: 0;
+	border: 1px solid var(--bots-line);
+	border-radius: 50%;
+	background: none;
+	color: var(--bots-quiet);
+	font: var(--semantic-typography-ui-secondary);
+	cursor: pointer;
+}
+.days button[aria-pressed="true"] {
+	border-color: transparent;
+	background: var(--bots-text);
+	color: var(--bots-rail);
+}
+.when {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	color: var(--bots-text);
+	font: var(--semantic-typography-ui-secondary);
+}
+.when input {
+	padding: 7px 10px;
+	border: 1px solid var(--bots-line-strong);
+	border-radius: 10px;
+	background: var(--bots-field);
+	color: var(--bots-text);
+	color-scheme: inherit;
+	font: inherit;
+}
+/* Beside the chat, the panel takes its width from the whole page, title bar included. */
+:root[data-bots-panel-beside] body {
+	box-sizing: border-box;
+	padding-inline-end: var(--bots-panel-beside);
+}

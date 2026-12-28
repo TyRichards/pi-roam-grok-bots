@@ -1,7 +1,24 @@
 // What a bot is: an ordinary session the person marked, with how it looks and where it stands in their sidebar. Marks
 // are the person's own, so turning the plugin off leaves plain sessions, and turning it on again finds the bots.
-import { bool, marked, oneOf, str } from "@earendil-works/pi-roam/v1";
+import {
+	arr,
+	bool,
+	EpochMs,
+	editor,
+	type IdOf,
+	int,
+	lit,
+	marked,
+	method,
+	obj,
+	oneOf,
+	type Static,
+	str,
+	union,
+	viewer,
+} from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
+import { messages } from "./messages.ts";
 import { botsPlugin } from "./plugin.ts";
 
 export const SHAPES = [
@@ -98,5 +115,50 @@ export const ChatText = botsPlugin.preference<(typeof TEXT_SIZES)[number]>("chat
 /** The page event asking the roster for its "New bot" sheet. */
 export const NEW_BOT = "trr.bots.new";
 
-/** The page event asking the roster to edit the bot whose session is its `detail`. */
-export const EDIT_BOT = "trr.bots.edit";
+/** What the person says a bot is for, shown in its panel. A note to themselves: the agent never reads it. */
+export const BotAbout = botsPlugin.mark("about", str({ max: 600 }), "");
+
+/** The page event showing or hiding the open bot's panel. */
+export const BOT_PANEL = "trr.bots.panel";
+
+/** When a routine runs, by the clock of `timeZone`: on `days` (0: Sunday) at `minute` of the day, or every hour. */
+export const Plan = union([
+	obj({
+		kind: lit("days"),
+		days: arr(int({ min: 0, max: 6 }), { max: 7 }),
+		minute: int({ min: 0, max: 1439 }),
+		timeZone: str({ min: 1, max: 100 }),
+	}),
+	obj({ kind: lit("hourly"), minute: int({ min: 0, max: 59 }), timeZone: str({ min: 1, max: 100 }) }),
+]);
+export type Plan = Static<typeof Plan>;
+
+const Prompt = str({ min: 1, max: 20_000 });
+
+/** How a routine stands: its next time (0: off), its last run (0: none) and what went wrong with it (`""`: nothing). */
+export const RoutineStatus = obj({ nextAt: EpochMs, lastAt: EpochMs, error: str() });
+
+/** A prompt sent to the bot whose session it lives in, at the times of its plan, while whoever set it may write there. */
+export const RoutineKind = botsPlugin.thing("routine", {
+	version: 1,
+	make: { atLeast: editor, for: "people" },
+	input: obj({ plan: Plan, prompt: Prompt }),
+	state: { plan: Plan, prompt: str(), enabled: bool(), status: RoutineStatus },
+	methods: {
+		change: method(obj({ plan: Plan, prompt: Prompt })),
+		switchOn: method(obj({ on: bool() })),
+		/** Sends its prompt now, whether it is on or off. */
+		runNow: method(),
+	},
+	ticks: {
+		read: { label: messages.message("tickRead"), gives: ["plan", "prompt", "enabled", "status"], atLeast: viewer },
+		edit: {
+			label: messages.message("tickEdit"),
+			for: "people",
+			gives: ["read", "change", "switchOn", "runNow"],
+			atLeast: editor,
+		},
+	},
+});
+export type RoutineId = IdOf<typeof RoutineKind>;
+export const RoutineId = str<RoutineId>();

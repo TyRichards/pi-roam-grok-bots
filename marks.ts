@@ -3,7 +3,7 @@ import { type Context, MyMarks, type SelectionRow, type WorkspaceId } from "@ear
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import { type PagedHold, useHeld, useSelection } from "@earendil-works/pi-roam/v1/web";
 import { useMemo } from "react";
-import { BotLook, Bots, COLORS, IsBot, type Look, PLAIN, SHAPES } from "./contract.ts";
+import { BotAbout, BotLook, Bots, COLORS, IsBot, type Look, PLAIN, SHAPES } from "./contract.ts";
 
 const NO_READ = [] as const;
 
@@ -99,4 +99,19 @@ export function placed(bots: readonly Bot[], moved: WorkspaceId, spot: Spot): re
 	return next
 		.map((each, order) => (each.look.order === order ? each : { ...each, look: { ...each.look, order } }))
 		.filter((each) => bots.find(({ row }) => row === each.row)?.look !== each.look);
+}
+
+/** Writes what a bot is for; `undefined` until the person's marks are held. */
+export function useSetAbout(): ((session: WorkspaceId, about: string, ctx: Context) => Promise<void>) | undefined {
+	const hold = useHeld(MyMarks, {}, NO_READ);
+	const marks = hold.kind === "ready" ? hold.held.plain : undefined;
+	return useMemo(
+		() =>
+			marks === undefined
+				? undefined
+				: async (session, about, ctx) => {
+						await marks.set({ workspace: session, row: session, mark: BotAbout.name, value: about }, ctx);
+					},
+		[marks],
+	);
 }

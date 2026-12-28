@@ -92,6 +92,8 @@ it("creates the seven bots, opens one, chats, edits it", { timeout: 110_000 }, a
 	await shows('[data-transcript-answer="final"]');
 	await shot("3-chat");
 	await browser.click("[data-bot-pill]");
+	await shows("[data-bot-panel-settings]");
+	await browser.click("[data-bot-panel-settings]");
 	await shows("[data-bot-shape]");
 	await browser.click('[data-bot-shape="star"]');
 	await browser.click("[data-bot-pin]");

@@ -27,7 +27,7 @@ import { type CodingScreenTitleProps, RailOpenItem, type SessionTabs } from "@ea
 import type { ReactNode } from "react";
 import { Avatar } from "./avatar.tsx";
 import styles from "./bots.module.css";
-import { EDIT_BOT } from "./contract.ts";
+import { BOT_PANEL } from "./contract.ts";
 import { useBots } from "./marks.ts";
 import { messages } from "./messages.ts";
 
@@ -111,10 +111,10 @@ function ChatName({
 						</span>
 					) : (
 						<button
-							aria-label={t("edit", name)}
+							aria-label={t("openPanel", name)}
 							className={styles.chatName}
 							data-bots-chat-name=""
-							onClick={() => window.dispatchEvent(new CustomEvent(EDIT_BOT, { detail: session }))}
+							onClick={() => window.dispatchEvent(new Event(BOT_PANEL))}
 							type="button"
 						>
 							<Avatar look={bot.look} size={30} />
