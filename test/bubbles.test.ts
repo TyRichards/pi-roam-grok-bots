@@ -88,7 +88,7 @@ it("colours a bot's answers, not another chat's", { timeout: 110_000 }, async ()
 		await send();
 		await shot(`b-${bot}`);
 		assert.equal(await style("[data-transcript-answer]", "background-color"), fill);
-		assert.equal(await style("[data-transcript-answer] strong", "color"), "rgb(242, 242, 242)");
+		assert.equal(await style("[data-transcript-answer] strong", "color"), "rgb(255, 255, 255)");
 		assert.equal(await style("[data-transcript-user] > :first-child", "box-shadow"), "none");
 		assert.equal(await style("[data-transcript-user] > :first-child", "border-top-width"), "0px");
 	}

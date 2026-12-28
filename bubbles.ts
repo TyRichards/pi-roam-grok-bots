@@ -6,9 +6,11 @@ import type { Bot } from "./marks.ts";
 import { FILLS } from "./shapes.ts";
 import { useSheetOf } from "./sheet.ts";
 
-/** The look's light text, and the least contrast it has on a bubble: a theme's own light text may be a little darker. */
-export const LIGHT = "#f2f2f2";
-export const READS = 3.5;
+/** The text on every bot's bubble, whatever the theme's own text is, and the least contrast it has there. */
+export const LIGHT = "#ffffff";
+export const READS = 4.5;
+/** How much of the avatar's brightness a bubble has at most: a page of text in the full colour glares. */
+const DEEP = 0.83;
 
 function luminance(color: string): number {
 	const [r, g, b] = [1, 3, 5].map((at) => {
@@ -24,11 +26,11 @@ export function contrast(a: string, b: string): number {
 	return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-/** A bubble of `color`: the avatar's own, as much darker as light text on it needs; a white bot's is a plain grey. */
+/** A bubble of `color`: the avatar's own, deeper, and as deep as white text on it needs; a white bot's is a plain grey. */
 export function bubbleOf(color: Color): string {
 	if (color === "white") return "#5c5c5c";
 	const parts = [1, 3, 5].map((at) => Number.parseInt(FILLS[color].slice(at, at + 2), 16));
-	for (let share = 1; ; share -= 0.01) {
+	for (let share = DEEP; ; share -= 0.01) {
 		const bubble = `#${parts
 			.map((part) =>
 				Math.round(part * share)
@@ -66,8 +68,7 @@ export function bubbleRules(bots: readonly Bot[]): string {
 		...bots.map((bot) => {
 			return `${chat(bot)} { --bots-bubble: ${bubbleOf(bot.look.color)}; }`;
 		}),
-		`${chats} [data-transcript-scroller] { ${ALL.map((name) => `--bots-page-${name}: var(--semantic-color-${name});`).join(" ")} --bots-ink: var(--bots-page-text-primary); }`,
-		`:root[data-bots-look][data-color-scheme="light"] [data-transcript-scroller][data-transcript-scroller] { --bots-ink: ${LIGHT}; }`,
+		`${chats} [data-transcript-scroller] { ${ALL.map((name) => `--bots-page-${name}: var(--semantic-color-${name});`).join(" ")} --bots-ink: ${LIGHT}; }`,
 		`${chats} [data-transcript-answer] { ${inside} background: var(--bots-bubble); color: var(--bots-ink); }`,
 		// Code keeps the colours it is highlighted in, on the page's own ground.
 		`${chats} [data-transcript-answer] :is(pre, [data-code-snippet]) { ${set(ALL, (name) => `var(--bots-page-${name})`)} background-color: var(--bots-page-background-canvas); color: var(--bots-page-text-primary); }`,
