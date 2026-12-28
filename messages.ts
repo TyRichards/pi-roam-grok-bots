@@ -4,6 +4,7 @@ export const messages = botsPlugin.messages({
 	en: {
 		sidebar: "Bots",
 		newBot: "New bot",
+		openBots: "Open bots",
 		pinnedBots: "Pinned bots",
 		moreUnreads: "More unreads",
 		unreadCount: (count: number) => `${count} unread`,

@@ -55,7 +55,7 @@ Beside a tiled window the sidebar stays: it narrows as the chat needs the room (
 Pi Roam itself turns into a phone at 768 px and has no setting for it, so the plugin moves that breakpoint for the whole page (`breakpoint.ts`). Through Radius it is the same, below the bar Radius keeps at the top.
 
 ## On a phone
-The menu button, the open bot and **Invite** (Share) float over the chat; a tap on the bot opens its panel, and ⋯ holds the chat's other views (files, terminals, changes, documents). Opened through Radius, whose bar stays on top, they float just below it. In the drawer, the button beside + shows unread bots only; press and hold a bot for its menu.
+The menu button, the open bot and **Invite** (Share) float over the chat; a tap on the bot opens its panel, and ⋯ holds the chat's other views (files, terminals, changes, documents). Opened through Radius, whose bar stays on top, they float just below it, the menu button too. The drawer pushes the chat aside rather than covering it. In the drawer, the button beside + shows unread bots only; press and hold a bot for its menu.
 
 ## Off and on
 Everything is in this one plugin. Turned off on the Plugins page, Pi Roam's own sidebar, colors and theme come back and the bots are plain sessions. Turned on again, the bots are as they were: looks are the person's own marks on their sessions. Routines don't run while it is off.

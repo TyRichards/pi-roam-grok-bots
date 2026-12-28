@@ -74,6 +74,20 @@ function Floating({ id, children }: { readonly id: string; readonly children: Re
 	);
 }
 
+/** The drawer's button, beside the name: under a host's bar the coding app puts its own up there, which this presses. */
+function MenuButton() {
+	const { t } = useMessages(messages);
+	return (
+		<button
+			aria-label={t("openBots")}
+			className={`${styles.round} ${styles.menu}`}
+			data-bots-menu=""
+			onClick={() => document.querySelector<HTMLElement>("[data-shared-phone-bar] [data-coding-rail-open]")?.click()}
+			type="button"
+		/>
+	);
+}
+
 /** What the chat is, while no sidebar says it: a phone's pill; a desktop's bot has its pill already. */
 export function ScreenTitle({ shows, BuiltIn }: CodingScreenTitleProps) {
 	const narrow = useNarrowViewport();
@@ -98,14 +112,16 @@ function ChatName({
 	// A plain chat's name is read from its place; a bot's row has it already.
 	const place = useWorkspace(plain ? session : undefined, INFO);
 	const sheet = useSheet();
+	const shared = useSharedPhoneBar();
 	if (!narrow) return bot === undefined ? fallback : null;
 	const name = bot?.row.name ?? (place.kind === "ready" ? place.held.data.info.name : "");
 	const mayShare = own.kind === "ready" && own.held.can.share !== undefined;
 	return (
 		<>
-			{name === "" ? null : (
+			{name === "" && !shared ? null : (
 				<Floating id={NAME}>
-					{bot === undefined ? (
+					{shared ? <MenuButton /> : null}
+					{name === "" ? null : bot === undefined ? (
 						<span className={styles.chatName} data-bots-chat-name="">
 							<span className={styles.name}>{name}</span>
 						</span>
@@ -117,7 +133,7 @@ function ChatName({
 							onClick={() => window.dispatchEvent(new Event(BOT_PANEL))}
 							type="button"
 						>
-							<Avatar look={bot.look} size={30} />
+							<Avatar look={bot.look} size={28} />
 							<span className={styles.name}>{name}</span>
 						</button>
 					)}

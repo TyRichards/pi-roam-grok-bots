@@ -1367,3 +1367,186 @@ a.taskWords:hover .taskTitle {
 	box-sizing: border-box;
 	padding-inline-end: var(--bots-panel-beside);
 }
+
+/* The phone, measured off Grok's own app: 46 px round buttons 18 px in, the menu beside the bot's name, rows of 50 px. */
+.menu::before {
+	content: "";
+	inline-size: 18px;
+	block-size: 8px;
+	border: solid var(--bots-text);
+	border-width: 2px 0;
+}
+:root[data-bots-unread] .menu::after {
+	content: "";
+	position: absolute;
+	inset-block-start: 12px;
+	inset-inline-end: 10px;
+	inline-size: 8px;
+	block-size: 8px;
+	border-radius: 50%;
+	background: var(--bots-unread);
+}
+@media (width < 48rem) {
+	:root[data-bots-look]:has([data-bots-menu]) [data-shared-phone-bar] [data-coding-rail-open] {
+		display: none;
+	}
+	:root[data-bots-look] body .bar {
+		gap: 9px;
+		padding-inline: 18px;
+	}
+	:is(.chatName, .invite, .round),
+	.bar [data-coding-rail-open] {
+		block-size: 46px;
+		border-color: color-mix(in srgb, var(--bots-text) 22%, transparent);
+		background: color-mix(in srgb, var(--bots-text) 13%, var(--semantic-color-background-canvas));
+		font-size: 1.0625rem;
+	}
+	.round,
+	.bar [data-coding-rail-open] {
+		inline-size: 46px;
+	}
+	.chatName {
+		gap: 10px;
+		max-inline-size: 42vw;
+		padding-inline: 10px 14px;
+	}
+	:root[data-bots-unread] [data-coding-rail-open]::after {
+		background: var(--bots-unread);
+	}
+	.floating[data-bots-floating="trr.bots.name"] {
+		inset-inline-start: 18px;
+		display: flex;
+		gap: 9px;
+	}
+	.floating[data-bots-floating="trr.bots.invite"],
+	.floating[data-bots-floating="trr.bots.views"] {
+		inset-inline-end: 18px;
+	}
+	[data-coding-session]:has([data-bots-invite]) .floating[data-bots-floating="trr.bots.views"] {
+		inset-inline-end: 104px;
+	}
+	.floating .invite {
+		inline-size: 77px;
+		padding: 0;
+	}
+
+	/* The page pushed aside by the drawer. */
+	/* What is pushed out of the screen makes the page no wider: a phone would zoom out to show it. */
+	:root[data-bots-drawer],
+	:root[data-bots-drawer] body {
+		overflow: clip;
+	}
+	:root[data-bots-drawer] body {
+		background: var(--bots-rail);
+	}
+	[data-bots-pushed] {
+		overflow: hidden;
+		border-start-start-radius: 40px;
+		border-end-start-radius: 40px;
+		background: var(--semantic-color-background-canvas);
+		box-shadow: -1px 0 0 color-mix(in srgb, var(--bots-text) 9%, transparent);
+	}
+	:root[data-bots-look] body [data-coding-drawer-kept] {
+		inline-size: min(21rem, 81.5vw);
+	}
+
+	.rail {
+		padding-inline: 12px;
+	}
+	.top {
+		gap: 9px;
+		padding: 8px 7px 14px;
+	}
+	.top :is(button, a) {
+		inline-size: 46px;
+		block-size: 46px;
+		border-color: color-mix(in srgb, var(--bots-text) 22%, transparent);
+		background: color-mix(in srgb, var(--bots-text) 13%, var(--bots-rail));
+	}
+	.top :is(button, a) svg {
+		inline-size: 24px;
+		block-size: 24px;
+	}
+	.filter[aria-pressed="true"] {
+		background: var(--bots-unread);
+		color: var(--bots-on-unread);
+	}
+	.label {
+		margin-block-end: 8px;
+		padding-inline: 9px;
+		font-size: 1.0625rem;
+	}
+	.sectionName svg {
+		inline-size: 20px;
+		block-size: 20px;
+		margin-inline-start: 6px;
+		vertical-align: -5px;
+	}
+	.pins {
+		margin-block-start: -6px;
+		padding-block-end: 16px;
+		border: 0;
+		background: linear-gradient(var(--bots-line), var(--bots-line)) bottom / calc(100% - 20px) 1px no-repeat;
+	}
+	.row .link {
+		min-block-size: 50px;
+		padding: 5px 13px 5px 10px;
+	}
+	.row .link[aria-current="page"] {
+		background: color-mix(in srgb, var(--bots-text) 15%, var(--bots-rail));
+	}
+	.row .avatar {
+		inline-size: 32px;
+		block-size: 32px;
+	}
+	.row .name,
+	.foot .me {
+		font-size: 1.0625rem;
+	}
+	.row .dot {
+		background: var(--bots-unread);
+	}
+	.row .star {
+		inset-block-end: -5px;
+		inset-inline-end: -5px;
+		inline-size: 20px;
+		block-size: 20px;
+		background: none;
+		box-shadow: none;
+	}
+	.row .star svg {
+		overflow: visible;
+		inline-size: 20px;
+		fill: #f0a03c;
+		stroke: var(--bots-rail);
+		stroke-width: 5;
+		stroke-linejoin: round;
+		paint-order: stroke;
+	}
+	.row .link[aria-current="page"] .star svg {
+		stroke: color-mix(in srgb, var(--bots-text) 15%, var(--bots-rail));
+	}
+	.more {
+		gap: 8px;
+		padding: 7px 12px 7px 14px;
+		background: var(--bots-unread);
+		color: var(--bots-on-unread);
+		box-shadow: none;
+	}
+	.more svg {
+		inline-size: 20px;
+		block-size: 20px;
+	}
+	.foot {
+		position: relative;
+		padding-inline: 18px 12px;
+	}
+	.foot::before {
+		content: "";
+		position: absolute;
+		inset: auto 0 100%;
+		block-size: 28px;
+		pointer-events: none;
+		background: linear-gradient(transparent, var(--bots-rail));
+	}
+}

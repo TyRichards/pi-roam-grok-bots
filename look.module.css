@@ -62,6 +62,8 @@
 	--bots-quiet: #8c8c8c;
 	--bots-text: #f2f2f2;
 	--bots-accent: #6aa8ff;
+	--bots-unread: #3168c6;
+	--bots-on-unread: #ffffff;
 }
 :root[data-bots-look][style*="--semantic-color-background-canvas"] {
 	--bots-rail: var(--semantic-color-background-canvas);
@@ -78,6 +80,8 @@
 	--bots-quiet: var(--semantic-color-text-secondary);
 	--bots-text: var(--semantic-color-text-primary);
 	--bots-accent: var(--semantic-color-focus-ring);
+	--bots-unread: var(--semantic-color-focus-ring);
+	--bots-on-unread: var(--semantic-color-background-canvas);
 }
 
 :root[data-bots-look][data-color-scheme="dark"] {

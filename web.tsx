@@ -6,6 +6,7 @@ import { TitleBarView } from "@earendil-works/pi-roam/v1/web/chrome";
 import { CodingScreenTitle, RailFootView, RailView, SessionStripView } from "@earendil-works/pi-roam/v1/web/coding";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { RoutineKind, TasksKind } from "./contract.ts";
+import { DrawerPushHold } from "./drawer-push.ts";
 import { Foot } from "./foot.tsx";
 import { MessageBoxHold } from "./message-box.ts";
 import { messages } from "./messages.ts";
@@ -39,6 +40,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, LookHold);
 	pageHold(self, ChatTextHold);
 	pageHold(self, MessageBoxHold);
+	pageHold(self, DrawerPushHold);
 	preferenceView(self, chatTextView);
 	self.contribute(Translations, messages.translations);
 });

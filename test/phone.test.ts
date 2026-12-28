@@ -136,11 +136,25 @@ it(
 		await gone("[data-bot-panel]");
 		await browser.click("[data-coding-rail-open]");
 		await shows("[data-coding-drawer] [data-bot]");
+		// The chat stands beside the drawer, pushed, and nothing scrolls sideways.
+		const beside = `(() => {
+			const drawer = document.querySelector("[data-coding-drawer]").getBoundingClientRect();
+			const page = document.querySelector("[data-bots-pushed]")?.getBoundingClientRect();
+			return page !== undefined && Math.abs(page.left - drawer.right) < 1 && drawer.left === 0 && document.documentElement.scrollWidth <= innerWidth;
+		})()`;
+		await browser.wait(beside);
 		await shot("p-drawer");
 		await browser.click('[data-coding-drawer] [data-bot="Ebay"] a');
 		await browser.wait(
 			`document.querySelector("[data-bots-chat-name]")?.textContent === "Ebay" && !document.querySelector("[data-coding-drawer]")`,
 		);
+		await gone("[data-bots-pushed]");
+		// A finger opens it too, the chat with it.
+		await browser.swipe(120, 400, 330, 405);
+		await shows("[data-coding-drawer] [data-bot]");
+		await browser.wait(beside);
+		await browser.back();
+		await gone("[data-bots-pushed]");
 		await browser.evaluate(`document.querySelector("[data-coding-rail-open]").click()`);
 		await shows("[data-coding-drawer] [data-bots-new]");
 		await browser.evaluate(`document.querySelector("[data-coding-drawer] button[aria-label='New chat']").click()`);
@@ -164,15 +178,26 @@ it("floats the bot and Invite below a host's own bar", { timeout: 100_000 }, asy
 	await shows("[data-bots-floating] [data-bots-invite]");
 	await browser.evaluate(`document.documentElement.toggleAttribute("data-bots-unread", true)`);
 	await shot("h-chat");
+	// The menu stands beside the name, not in the host's bar.
+	assert.deepEqual(
+		await browser.evaluate(`(() => {
+			const [menu, name] = ["[data-bots-menu]", "[data-bots-chat-name]"].map((on) => document.querySelector(on).getBoundingClientRect());
+			return [menu.top === name.top, Math.round(name.left - menu.right), document.querySelector("[data-shared-phone-bar] [data-coding-rail-open]").checkVisibility()];
+		})()`),
+		[true, 9, false],
+	);
 	await browser.click("[data-bots-views]");
 	await browser.click("[data-bots-open-view]");
 	await shows("[data-bots-view-close]");
 	await shot("h-view");
 	await browser.click("[data-bots-view-close]");
 	await shows("[data-bots-views]");
-	await browser.click("[data-coding-rail-open]");
+	await browser.click("[data-bots-menu]");
 	await shows("[data-coding-drawer] [data-bot]");
 	await browser.wait(`document.querySelector("[data-coding-drawer]").getBoundingClientRect().height > 600`);
+	await browser.wait(
+		`Math.abs(document.querySelector("[data-bots-pushed]")?.getBoundingClientRect().left - document.querySelector("[data-coding-drawer]").getBoundingClientRect().right) < 1`,
+	);
 	await shot("h-drawer");
 	assert.deepEqual(browser.errors, []);
 	await page?.close(context);

@@ -10,6 +10,7 @@
 - Geist, the free font nearest to Grok's, and Grok's smaller gaps between paragraphs.
 
 ### Changed
+- On a phone: the menu button stands beside the bot's name through Radius too, the drawer pushes the chat aside, and its rows, buttons, star and unread marks are sized and colored as in Grok's app.
 - The avatars' faces turn like a ball: still and tilted at rest, upright and looking at the pointer under it, looking about wide-eyed while the bot works. The triangle and the square are drawn anew.
 - The message box is one slim row, its text between + and Send, until the text needs a second line; then the buttons go below it. In a bot's chat Send has the bot's color and the empty box says its name.
 - A bot's answers are white on a deeper shade of its avatar's color, whatever the theme (gray for a white bot); other chats keep the plain bubble. No bubble has an outline.

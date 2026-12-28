@@ -449,7 +449,7 @@ function MoreUnreads({
 			type="button"
 		>
 			<svg aria-hidden="true" viewBox="0 0 24 24">
-				<path d="M12 5v14M6 13l6 6 6-6" />
+				<path d={narrow ? "M6 9.500l6 6 6-6" : "M12 5v14M6 13l6 6 6-6"} />
 			</svg>
 			<span>{narrow ? t("unreadCount", count) : t("moreUnreads")}</span>
 		</button>
