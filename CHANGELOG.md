@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Added
+- Markdown in the message box as you type: `- ` makes a bullet, `1. ` a number, `> ` a quote and `## ` a headline. A new line goes on with the list; one in an empty bullet ends it, and Backspace at a line's start takes its mark away. What is sent stays the Markdown.
 - Tasks in a bot's panel: a short list with progress and links that you and the bot both keep.
 - A four-lobe cloud among the avatars; the five-lobe one stays.
 - Drag a section by its name to another place; a line shows where a dragged section or bot lands.

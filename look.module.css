@@ -231,6 +231,65 @@
 	--bots-text-inset: 5px;
 	padding-block: 2px;
 }
+/* Markdown as it is typed (markdown-box.ts): a line's mark hangs out of its text, by its own width. */
+:root[data-bots-look] [data-composer-field] [data-bots-line] {
+	--bots-line-indent: 0px;
+	display: block;
+	position: relative;
+	padding-inline-start: var(--bots-line-indent);
+	text-indent: calc(-1 * var(--bots-mark-width, 0px));
+	caret-color: var(--semantic-color-text-primary);
+}
+:root[data-bots-look] [data-composer-field] [data-bots-line] > * {
+	text-indent: 0;
+}
+:root[data-bots-look] [data-composer-field] [data-bots-line][data-bots-last] + br {
+	display: none;
+}
+:root[data-bots-look] [data-composer-field] :is([data-bots-line="bullet"], [data-bots-line="number"]) {
+	--bots-line-indent: calc(1.6em + var(--bots-level) * 1.4em);
+}
+:root[data-bots-look] [data-composer-field] [data-bots-line="number"] {
+	--bots-line-indent: max(var(--bots-mark-width, 0px), 1.6em + var(--bots-level) * 1.4em);
+}
+:root[data-bots-look] [data-composer-field] [data-bots-line="bullet"]::before {
+	content: "";
+	position: absolute;
+	inset-block-start: calc(0.5lh - 0.17em);
+	inset-inline-start: calc(var(--bots-line-indent) - 1em);
+	inline-size: 0.34em;
+	block-size: 0.34em;
+	border-radius: 50%;
+	background: currentColor;
+}
+:root[data-bots-look] [data-composer-field] [data-bots-line="quote"] {
+	--bots-line-indent: 0.9em;
+	color: var(--semantic-color-text-secondary);
+}
+:root[data-bots-look] [data-composer-field] [data-bots-line="quote"]::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	inline-size: 3px;
+	border-radius: 2px;
+	background: color-mix(in srgb, currentColor 50%, transparent);
+}
+:root[data-bots-look] [data-composer-field] [data-bots-line="heading"] {
+	font-size: 1.1em;
+	font-weight: 650;
+	line-height: 1.4;
+}
+:root[data-bots-look] [data-composer-field] [data-bots-line="heading"][data-bots-level="1"] {
+	font-size: 1.5em;
+}
+:root[data-bots-look] [data-composer-field] [data-bots-line="heading"][data-bots-level="2"] {
+	font-size: 1.27em;
+}
+::highlight(bots-mark) {
+	color: transparent;
+}
+
 /* Its icons in quiet circles; Send a bright one once there is something to send, in a bot's chat its colour. */
 :root[data-bots-look] [data-composer-field] [data-icon-button] {
 	flex: none;

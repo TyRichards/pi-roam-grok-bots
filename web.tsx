@@ -8,6 +8,7 @@ import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { RoutineKind, TasksKind } from "./contract.ts";
 import { DrawerPushHold } from "./drawer-push.ts";
 import { Foot } from "./foot.tsx";
+import { MarkdownBoxHold } from "./markdown-box.ts";
 import { MessageBoxHold } from "./message-box.ts";
 import { messages } from "./messages.ts";
 import { Bar, ScreenTitle, Views } from "./phone.tsx";
@@ -39,6 +40,7 @@ export default defineFacet((_host, self) => {
 	});
 	pageHold(self, LookHold);
 	pageHold(self, ChatTextHold);
+	pageHold(self, MarkdownBoxHold);
 	pageHold(self, MessageBoxHold);
 	pageHold(self, DrawerPushHold);
 	preferenceView(self, chatTextView);
