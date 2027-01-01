@@ -5,7 +5,7 @@ import { Components, componentOf, PiSettings, pageHold, thingPage } from "@earen
 import { TitleBarView } from "@earendil-works/pi-roam/v1/web/chrome";
 import { CodingScreenTitle, RailFootView, RailView, SessionStripView } from "@earendil-works/pi-roam/v1/web/coding";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
-import { RoutineKind, TasksKind } from "./contract.ts";
+import { CardKind, RoutineKind, TasksKind } from "./contract.ts";
 import { DrawerPushHold } from "./drawer-push.ts";
 import { Foot } from "./foot.tsx";
 import { MarkdownBoxHold } from "./markdown-box.ts";
@@ -32,6 +32,7 @@ export default defineFacet((_host, self) => {
 		{ slot: "things", part: botsPlugin.id("providers"), order: 10, component: ProviderSwitches },
 	]);
 	thingPage(self, TasksKind, { title: messages.message("tasks"), icon: TasksIcon, views: [] });
+	thingPage(self, CardKind, { title: messages.message("card"), icon: TasksIcon, views: [] });
 	thingPage(self, RoutineKind, {
 		title: messages.message("routine"),
 		icon: ClockIcon,

@@ -36,6 +36,7 @@ import { createPortal } from "react-dom";
 import { Avatar } from "./avatar.tsx";
 import styles from "./bots.module.css";
 import { useBubbles } from "./bubbles.ts";
+import { CardWishes } from "./cards.tsx";
 import { NEW_BOT, STARTERS } from "./contract.ts";
 import { EditBot, NewBot } from "./editor.tsx";
 import { Setup } from "./make.tsx";
@@ -272,6 +273,7 @@ export function Roster({ model }: { readonly model: RailModel }) {
 				</Section>
 			))}
 			<ErrorLine text={action.error} />
+			{list.kind === "ready" ? <CardWishes bots={stored} order={nextOrder(stored)} root={model.root} /> : null}
 			{list.kind === "ready" && (bots.length === 0 || creating) ? (
 				<Setup bots={bots} onBusy={setCreating} root={model.root} />
 			) : null}

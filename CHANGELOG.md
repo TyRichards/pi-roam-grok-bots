@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Added
+- Agents can make a session one of your bots and set its shape, color, section, pin and About (`trr__bots__card__look`).
 - Markdown in the message box as you type: `- ` makes a bullet, `1. ` a number, `> ` a quote and `## ` a headline. A new line goes on with the list; one in an empty bullet ends it, and Backspace at a line's start takes its mark away. What is sent stays the Markdown.
 - Tasks in a bot's panel: a short list with progress and links that you and the bot both keep.
 - A four-lobe cloud among the avatars; the five-lobe one stays.

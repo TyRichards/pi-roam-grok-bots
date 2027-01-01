@@ -75,6 +75,7 @@ export const messages = botsPlugin.messages({
 		aboutHint: "For you: the bot doesn't read this. Its instructions are in Bot settings.",
 		cancel: "Cancel",
 		tasks: "Tasks",
+		card: "Bot look",
 		noTasks: "The big things this bot is on.",
 		addTask: "Add a task",
 		tasksDone: (count: number) => `Done (${count})`,

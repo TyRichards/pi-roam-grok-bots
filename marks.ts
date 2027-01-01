@@ -3,7 +3,7 @@ import { type Context, MyMarks, type SelectionRow, type WorkspaceId } from "@ear
 import { CodingApp } from "@earendil-works/pi-roam/v1/coding";
 import { type PagedHold, useHeld, useSelection } from "@earendil-works/pi-roam/v1/web";
 import { useMemo } from "react";
-import { BotAbout, BotLook, Bots, COLORS, IsBot, type Look, PLAIN, SHAPES } from "./contract.ts";
+import { BotAbout, BotLook, Bots, COLORS, IsBot, type Look, PLAIN, SHAPES, type Wish } from "./contract.ts";
 
 const NO_READ = [] as const;
 
@@ -22,6 +22,20 @@ export function lookFrom(stored: unknown): Look {
 		order: typeof look.order === "number" ? look.order : PLAIN.order,
 		chief: look.chief === true,
 	};
+}
+
+/** `look` with what `wishes` ask, one after another; the rest of it stays. */
+export function wished(look: Look, wishes: readonly Wish[]): Look {
+	let now = look;
+	for (const { shape, color, section, pinned } of wishes)
+		now = {
+			...now,
+			shape: shape ?? now.shape,
+			color: color ?? now.color,
+			section: section?.trim() ?? now.section,
+			pinned: pinned ?? now.pinned,
+		};
+	return now;
 }
 
 function parsed(stored: unknown): Partial<Look> | undefined {

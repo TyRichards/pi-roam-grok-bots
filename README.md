@@ -28,6 +28,8 @@ The bots it offers to create are `STARTERS` in `contract.ts`: change their names
 - A section is a name on a bot: type a new one in the editor to make it. It goes away with its last bot. Click a section's name to fold it, double-click (or F2) to rename it.
 - The pill above a chat shows or hides its bot's panel.
 
+- A bot can make another: it makes the session, then asks for its avatar, section and pin with `trr__bots__card__look`. Looks are your own marks, so your open sidebar carries the wish out, once; what you change afterwards stays.
+
 ## A bot's panel
 It stands beside the chat from 1100 px of window on, over the chat below that, and is a sheet on a phone.
 - **Avatar**: press the face to pick one of 15 shapes and 11 colors. The bot's answers take the color too. **Reset** goes back to how it was when you opened the picker.

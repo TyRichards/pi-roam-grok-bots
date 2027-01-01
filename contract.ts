@@ -230,3 +230,45 @@ export const TasksKind = botsPlugin.thing("tasks", {
 });
 export type TasksId = IdOf<typeof TasksKind>;
 export const TasksId = str<TasksId>();
+
+/** What an agent asks for a bot's look: what is left out stays as the person has it. */
+const wish = {
+	shape: opt(oneOf(...SHAPES)),
+	color: opt(oneOf(...COLORS)),
+	section: opt(str({ min: 1, max: 60, pattern: "\\S" })),
+	pinned: opt(bool()),
+	about: opt(str({ max: 600 })),
+};
+export const Wish = obj(wish);
+export type Wish = Static<typeof Wish>;
+/** A wish with its number in its card, from 1 on. */
+export const Asked = obj({ n: int({ min: 1 }), ...wish });
+export type Asked = Static<typeof Asked>;
+
+/**
+ * What agents asked for the look of the bot whose session it lives in. Marks are the person's alone, so an agent can
+ * only ask: the person's sidebar makes the session a bot and writes the look as them (cards.tsx), each wish once.
+ */
+export const CardKind = botsPlugin.thing("card", {
+	version: 1,
+	make: { atLeast: editor },
+	input: obj({}),
+	state: { asked: arr(Asked) },
+	methods: { ask: method(Wish) },
+	ticks: {
+		read: { label: messages.message("tickRead"), gives: ["asked"], atLeast: viewer },
+		write: { label: messages.message("tickWrite"), gives: ["read", "ask"], atLeast: editor },
+	},
+});
+
+export type CardId = IdOf<typeof CardKind>;
+
+/** The last wish of a card the person's sidebar has carried out. */
+export const Carried = botsPlugin.mark("card-carried", int({ min: 0 }), 0, { rises: true });
+
+/** Every card below a workspace, the sessions' own too. */
+export const Cards = botsPlugin.selection("cards", {
+	kinds: [CardKind],
+	depth: "everything",
+	sort: [{ by: "touchedAt", dir: "asc" }],
+});

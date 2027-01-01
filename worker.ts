@@ -12,6 +12,7 @@ import {
 	invalid,
 	nul,
 	obj,
+	oneOf,
 	opt,
 	type PiRoamPrincipal,
 	str,
@@ -30,7 +31,17 @@ import {
 	type SessionObjects,
 	thingTools,
 } from "@earendil-works/pi-roam/v1/worker/harness";
-import { Task, type TaskLink, TaskProgress, type TasksId, TasksKind } from "./contract.ts";
+import {
+	type CardId,
+	CardKind,
+	COLORS,
+	SHAPES,
+	Task,
+	type TaskLink,
+	TaskProgress,
+	type TasksId,
+	TasksKind,
+} from "./contract.ts";
 
 type Here = SessionObjects["here"];
 type Scope = Ctx<PiRoamPrincipal>;
@@ -42,6 +53,11 @@ export default defineFacet((_host, self) => {
 		instructions: INSTRUCTIONS,
 		tools: ({ here }) => [list(here), add(here), update(here), complete(here)],
 	});
+	thingTools(self, CardKind, {
+		description:
+			"Bots: makes a session one of the person's bots in their sidebar, with its avatar (shape, color), section and pin.",
+		tools: ({ here }) => [look(here)],
+	});
 });
 
 /** How to use them, on demand. */
@@ -52,6 +68,51 @@ const INSTRUCTIONS = [
 	"Keep `progress` current as you work, and complete a task only once it is really done.",
 	"Deleting and reordering are the person's.",
 ].join("\n");
+
+/** The card in session `session`, the first when two were made at once. */
+async function cardIn(session: WorkspaceId, ctx: Scope): Promise<CardId | undefined> {
+	const things = await ctx.get(ThingsList, { workspace: session, kind: CardKind.name, from: "" });
+	const listed = await things.list.watch(ctx);
+	await listed.stop();
+	return listed.value.rows.flatMap((row) => (row.from === null ? [idOf(CardKind, row) ?? []].flat() : [])).sort()[0];
+}
+
+function look(here: Here) {
+	return defineTool({
+		name: "look",
+		description:
+			"Makes a session a bot in the person's sidebar, or changes how a bot looks there: give what should change, the " +
+			"rest stays as the person has it (a new bot: a gray circle in Managers). `bot` is the session's workspace id " +
+			"(yours when left out; another's needs Editor there). To make a new bot, make its session first " +
+			`(${agentTool("pi.sessions.session", "make")}), then call this with its id. It shows once the person's sidebar is ` +
+			"open. Do only what the person asked for. Answers `{ asked: true }`.",
+		parameters: obj({
+			bot: opt(described(WorkspaceId, "The bot's session.")),
+			shape: opt(oneOf(...SHAPES)),
+			color: opt(oneOf(...COLORS)),
+			section: opt(
+				described(
+					str({ min: 1, max: 60, pattern: "\\S" }),
+					"The sidebar section, by its exact name; a new name makes one.",
+				),
+			),
+			pinned: opt(bool()),
+			about: opt(described(str({ max: 600 }), "The person's note on what the bot is for; it replaces theirs.")),
+		}),
+		structuredOutputSchema: obj({ asked: bool() }),
+		execute: async ({ bot, ...wish }, _api, context) =>
+			answered(
+				await chord(async (ctx) => {
+					const session = bot ?? here.info.value.workspace;
+					const card =
+						(await cardIn(session, ctx)) ??
+						(await makeAsAgents(here, bot, CardKind, { name: "Bot look", input: {} }, ctx));
+					await (await getThingWith(CardKind, card, "write", ctx)).ask(wish, ctx);
+					return { asked: true };
+				}, context),
+			),
+	});
+}
 
 /** The lists living in the agent's own chat: one, or two when both sides made the first at once. */
 async function listsOf(here: Here, ctx: Scope): Promise<TasksId[]> {
