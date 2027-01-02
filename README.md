@@ -31,6 +31,7 @@ The bots it offers to create are `STARTERS` in `contract.ts`: change their names
 - Type `@` in any chat to mention another bot (with its avatar and section) or a session in any project (with its project name); clicking a sent chip opens it, and the receiving bot gets its session id and path when it has a role there.
 
 - A bot can make another: it makes the session, then asks for its avatar, section and pin with `trr__bots__card__look`. Looks are your own marks, so your open sidebar carries the wish out, once; what you change afterwards stays.
+- Ask a bot for a file and it can put a big Download button in the chat (`trr__bots__card__download`). It saves on the device you are using.
 
 ## A bot's panel
 It stands beside the chat from 1100 px of window on, over the chat below that, and is a sheet on a phone.

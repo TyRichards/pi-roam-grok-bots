@@ -76,6 +76,8 @@ export const messages = botsPlugin.messages({
 		cancel: "Cancel",
 		tasks: "Tasks",
 		card: "Bot look",
+		download: "Download",
+		offered: "Offered a file",
 		noTasks: "The big things this bot is on.",
 		addTask: "Add a task",
 		tasksDone: (count: number) => `Done (${count})`,

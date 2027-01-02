@@ -11,7 +11,9 @@ import {
 	SessionStripView,
 } from "@earendil-works/pi-roam/v1/web/coding";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
+import { toolCard } from "@earendil-works/pi-roam/v1/web/transcript";
 import { CardKind, RoutineKind, TasksKind } from "./contract.ts";
+import { DOWNLOAD_CARD, DOWNLOAD_TOOL } from "./download.tsx";
 import { DrawerPushHold } from "./drawer-push.ts";
 import { Foot } from "./foot.tsx";
 import { MarkdownBoxHold } from "./markdown-box.ts";
@@ -48,6 +50,7 @@ export default defineFacet((_host, self) => {
 		views: [],
 		make: { component: RoutineMake },
 	});
+	toolCard(self, DOWNLOAD_TOOL, DOWNLOAD_CARD);
 	pageHold(self, LookHold);
 	pageHold(self, ChatTextHold);
 	pageHold(self, MarkdownBoxHold);

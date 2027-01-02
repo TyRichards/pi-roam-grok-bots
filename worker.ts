@@ -56,8 +56,9 @@ export default defineFacet((_host, self) => {
 	});
 	thingTools(self, CardKind, {
 		description:
-			"Bots: makes a session one of the person's bots in their sidebar, with its avatar (shape, color), section and pin.",
-		tools: ({ here }) => [look(here)],
+			"Bots: makes a session one of the person's bots in their sidebar, with its avatar (shape, color), section and pin; " +
+			"and gives the person a download button for a file in the chat.",
+		tools: ({ here }) => [look(here), download()],
 	});
 	mentionsWorker(self);
 });
@@ -113,6 +114,21 @@ function look(here: Here) {
 					return { asked: true };
 				}, context),
 			),
+	});
+}
+
+/** Its card draws the button (download.tsx): the page reads the file as the person, so nothing is read here. */
+function download() {
+	return defineTool({
+		name: "download",
+		description:
+			"Puts a big Download button for a file in the chat: a press saves it on the device the person is using, also " +
+			"through a browser elsewhere. `path` is the file's full path on the machine you work on; check that it is there " +
+			"first. Use it when the person wants a file. Answers `{ offered: true }`.",
+		parameters: obj({ path: str({ min: 1, max: 1_000, pattern: "^(/|[A-Za-z]:[\\\\/])" }) }),
+		structuredOutputSchema: obj({ offered: bool() }),
+		replay: "safe",
+		execute: async () => answered({ offered: true }),
 	});
 }
 
