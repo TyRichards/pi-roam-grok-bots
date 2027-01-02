@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Added
+- **Alt+Up** / **Alt+Down** steps through every visible bot and chat session in the sidebar, wrapping around at the top and bottom.
 - Mention bots (`trr.bots.bot`, with their avatars and sections) and sessions across projects (`trr.bots.session`, with their project name) using `@` in any chat; clicking a sent chip opens that bot or session, and the receiving agent gets its session id and path.
 - Agents can make a session one of your bots and set its shape, color, section, pin and About (`trr__bots__card__look`).
 - Markdown in the message box as you type: `- ` makes a bullet, `1. ` a number, `> ` a quote and `## ` a headline. A new line goes on with the list; one in an empty bullet ends it, and Backspace at a line's start takes its mark away. What is sent stays the Markdown.
@@ -13,6 +14,7 @@
 - Geist, the free font nearest to Grok's, and Grok's smaller gaps between paragraphs.
 
 ### Changed
+- Other plugins' sidebar buttons (such as Secrets) now appear below Other chats / Archive instead of above Projects.
 - On a phone: the menu button stands beside the bot's name through Radius too, the drawer pushes the chat aside, and its rows, buttons, star and unread marks are sized and colored as in Grok's app.
 - The avatars' faces turn like a ball: still and tilted at rest, upright and looking at the pointer under it, looking about wide-eyed while the bot works. The triangle and the square are drawn anew.
 - The message box is one slim row, its text between + and Send, until the text needs a second line; then the buttons go below it. In a bot's chat Send has the bot's color and the empty box says its name.

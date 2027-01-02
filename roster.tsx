@@ -54,6 +54,7 @@ import {
 import { messages } from "./messages.ts";
 import { BotPanel, usePanel } from "./panel.tsx";
 import { useParking } from "./providers.tsx";
+import { useRailKeys } from "./rail-keys.ts";
 import { useSheetOf } from "./sheet.ts";
 
 export function Roster({ model }: { readonly model: RailModel }) {
@@ -74,6 +75,7 @@ export function Roster({ model }: { readonly model: RailModel }) {
 	useBubbles(bots);
 	const sheet = useSheet();
 	const rail = useRef<HTMLElement>(null);
+	useRailKeys(rail);
 	const [editing, setEditing] = useState<string>();
 	const edited = bots.find(({ row }) => row.row === editing);
 	const setLook = useSetLook();
@@ -277,9 +279,9 @@ export function Roster({ model }: { readonly model: RailModel }) {
 			{list.kind === "ready" && (bots.length === 0 || creating) ? (
 				<Setup bots={bots} onBusy={setCreating} root={model.root} />
 			) : null}
-			<Buttons model={model} />
 			<Projects model={model} />
 			<OtherChats model={model} />
+			<Buttons model={model} />
 			<MoreUnreads bots={bots} rail={rail} />
 			{sheet.isOpen("new") ? (
 				<NewBot onClose={sheet.close} order={nextOrder(bots)} root={model.root} sections={names} />
