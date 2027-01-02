@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Added
+- Hovering a bot's reply bubble reveals **Emoji** (`👍 ❤️ 😂 😮 😢 🙏`), **Reply** (opens a quote bar at the top of the message box with `"Reply..."` and sends it as a quoted reply), and **More** (`Copy`, `Copy request ID`, `Read aloud`) to the right of the bubble.
 - A big Download button for a file in the chat (`trr__bots__card__download`), which saves it on the device you are using.
 - Regular chats in Projects and Other chats show a color-coded rounded square (set via **Color** in the chat's `⋯` or right-click menu, using the 11 Grok Bot colors) and remain accessible as colored rounded squares in the collapsed sidebar.
 - **Alt+Up** / **Alt+Down** steps through every visible bot and chat session in the sidebar, wrapping around at the top and bottom.

@@ -138,6 +138,16 @@ export const messages = botsPlugin.messages({
 		mentionGlobal: "Global",
 		sessionColor: "Color",
 		collapsedSessions: "Chats",
+		addReaction: "Add reaction",
+		reply: "Reply",
+		moreActions: "More",
+		copyText: "Copy",
+		copied: "Copied",
+		copyRequestId: "Copy request ID",
+		readAloud: "Read aloud",
+		stopReading: "Stop reading",
+		cancelReply: "Cancel reply",
+		replyPlaceholder: "Reply...",
 	},
 });
 export const NAMES = {

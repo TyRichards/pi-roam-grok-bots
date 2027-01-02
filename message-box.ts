@@ -20,6 +20,10 @@ export function MessageBoxHold() {
 		/** What each box was last measured for. */
 		const known = new Map<HTMLElement, string>();
 		const measure = (field: HTMLElement) => {
+			if (field.hasAttribute("data-bots-replying")) {
+				known.delete(field);
+				return field.setAttribute(TALL, "");
+			}
 			const prompt = field.querySelector<HTMLElement>("[data-message]");
 			if (prompt === null) return;
 			const width = field.clientWidth;

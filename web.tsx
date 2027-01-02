@@ -11,7 +11,7 @@ import {
 	SessionStripView,
 } from "@earendil-works/pi-roam/v1/web/coding";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
-import { toolCard } from "@earendil-works/pi-roam/v1/web/transcript";
+import { AnswerFoot, toolCard } from "@earendil-works/pi-roam/v1/web/transcript";
 import { CardKind, RoutineKind, TasksKind } from "./contract.ts";
 import { DOWNLOAD_CARD, DOWNLOAD_TOOL } from "./download.tsx";
 import { DrawerPushHold } from "./drawer-push.ts";
@@ -23,6 +23,7 @@ import { messages } from "./messages.ts";
 import { Bar, ScreenTitle, Views } from "./phone.tsx";
 import { botsPlugin } from "./plugin.ts";
 import { ProviderSwitches } from "./providers.tsx";
+import { BotAnswerFoot, ReplyHold } from "./reply-actions.tsx";
 import { Roster } from "./roster.tsx";
 import { ClockIcon, RoutineMake } from "./routines.tsx";
 import { sessionColorAction } from "./session-colors.tsx";
@@ -37,6 +38,7 @@ export default defineFacet((_host, self) => {
 		componentOf(TitleBarView, Bar, { replaces: true }),
 		componentOf(CodingScreenTitle, ScreenTitle, { replaces: true }),
 		componentOf(SessionStripView, Views, { replaces: true }),
+		componentOf(AnswerFoot, BotAnswerFoot, { replaces: true }),
 	]);
 	self.contribute(PiSettings, [
 		{ slot: "things", part: botsPlugin.id("providers"), order: 10, component: ProviderSwitches },
@@ -55,6 +57,7 @@ export default defineFacet((_host, self) => {
 	pageHold(self, ChatTextHold);
 	pageHold(self, MarkdownBoxHold);
 	pageHold(self, MessageBoxHold);
+	pageHold(self, ReplyHold);
 	pageHold(self, DrawerPushHold);
 	preferenceView(self, chatTextView);
 	mentionsPage(self);

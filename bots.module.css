@@ -1696,6 +1696,194 @@ a.taskWords:hover .taskTitle {
 	box-shadow: 0 0 0 2px var(--bots-accent);
 }
 
+/* Grok-style hover action bar to the right of each finished bot bubble (emoji, reply, more). */
+.bubbleActions {
+	position: absolute;
+	inset-inline-start: 100%;
+	inset-block-start: 6px;
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding-inline-start: 8px;
+	color: var(--bots-quiet);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 120ms ease;
+}
+@media (width < 600px) {
+	.bubbleActions {
+		position: static;
+		padding-inline-start: 0;
+		margin-block-start: 6px;
+		opacity: 0.78;
+		pointer-events: auto;
+	}
+}
+.bubbleActionBtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 28px;
+	block-size: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	outline: none;
+}
+.bubbleActionBtn:hover,
+.bubbleActionBtn:focus-visible {
+	background: var(--bots-hover);
+	color: var(--bots-text);
+}
+
+/* Emoji quick-react pill popover. */
+.emojiBar {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 2px;
+	padding: 4px 6px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--bots-text) 8%, var(--bots-rail));
+	border: 1px solid var(--bots-line);
+	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+.emojiBtn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 32px;
+	block-size: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+	transition:
+		transform 100ms ease,
+		background 100ms ease;
+}
+.emojiBtn:hover,
+.emojiBtn[data-selected] {
+	background: var(--bots-hover);
+	transform: scale(1.14);
+}
+
+/* More (⋯) dropdown menu: Copy, Copy request ID, Read aloud. */
+.moreMenu {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-inline-size: 176px;
+	padding: 5px;
+	border-radius: 14px;
+	background: color-mix(in srgb, var(--bots-text) 8%, var(--bots-rail));
+	border: 1px solid var(--bots-line);
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+	color: var(--bots-text);
+}
+.moreMenuItem {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 10px;
+	border: 0;
+	border-radius: 9px;
+	background: transparent;
+	color: var(--bots-text);
+	font: var(--semantic-typography-ui-secondary);
+	text-align: start;
+	cursor: pointer;
+	outline: none;
+}
+.moreMenuItem svg {
+	flex: none;
+	color: var(--bots-quiet);
+}
+.moreMenuItem:hover,
+.moreMenuItem:focus-visible {
+	background: var(--bots-hover);
+}
+
+/* Active emoji reaction pills below a bubble. */
+.reactionRow {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-block-start: 6px;
+}
+.reactionPill {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	background: rgba(0, 0, 0, 0.28);
+	color: #ffffff;
+	font: var(--semantic-typography-ui-tertiary);
+	cursor: pointer;
+}
+.reactionPill:hover {
+	background: rgba(0, 0, 0, 0.42);
+}
+.reactionCount {
+	opacity: 0.85;
+}
+
+/* Reply quote bar inside the top of the message box. */
+.replyBar {
+	order: -2;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 6px 8px;
+	margin-inline: 4px;
+	border-block-end: 1px solid var(--bots-line-soft);
+	color: var(--bots-quiet);
+	font: var(--semantic-typography-ui-secondary);
+	min-inline-size: 0;
+}
+.replyBarIcon {
+	display: inline-flex;
+	flex: none;
+	opacity: 0.85;
+}
+.replyBarText {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.replyBarClose {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	inline-size: 24px;
+	block-size: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--bots-quiet);
+	cursor: pointer;
+}
+.replyBarClose:hover {
+	background: var(--bots-hover);
+	color: var(--bots-text);
+}
+.replyBarClose svg {
+	inline-size: 14px;
+	block-size: 14px;
+}
+
 /* A file offered in the chat. */
 .offer {
 	margin-block: 8px;

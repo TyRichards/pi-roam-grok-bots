@@ -120,12 +120,23 @@
 
 /* Answers in bubbles, notes of one run close together; the person's own lighter, at the end. */
 :root[data-bots-look] [data-transcript-answer] {
+	position: relative;
 	inline-size: fit-content;
 	max-inline-size: 100%;
 	box-sizing: border-box;
 	padding: 10px 16px;
 	border-radius: 20px;
 	background: var(--bots-raised);
+}
+@media (width >= 600px) {
+	:root[data-bots-look] [data-transcript-answer] {
+		max-inline-size: calc(100% - 104px);
+	}
+}
+:root[data-bots-look] [data-transcript-answer]:is(:hover, :focus-within) [data-bots-bubble-actions],
+:root[data-bots-look] [data-bots-bubble-actions][data-open] {
+	opacity: 1;
+	pointer-events: auto;
 }
 :root[data-bots-look] [data-transcript-user] > :first-child {
 	border-radius: 22px;
@@ -210,26 +221,34 @@
 :root[data-bots-look] [data-composer-field] [data-message]::before {
 	inset-inline: var(--bots-text-inset);
 }
-:root[data-bots-look] [data-composer-field][data-bots-tall] {
+:root[data-bots-look] [data-composer-field]:is([data-bots-tall], [data-bots-replying]) {
 	flex-direction: column;
 	align-items: stretch;
 	border-radius: 20px;
 }
 :root[data-bots-look]
-	[data-composer-field][data-bots-tall]
+	[data-composer-field]:is([data-bots-tall], [data-bots-replying])
 	> :has(> [data-composer-attach], > * [data-composer-send], > [data-composer-send], > [data-composer-stop]) {
 	display: flex;
 	gap: 8px;
 }
-:root[data-bots-look] [data-composer-field][data-bots-tall] > :has([data-message]) {
+:root[data-bots-look] [data-composer-field]:is([data-bots-tall], [data-bots-replying]) > :has([data-message]) {
 	flex: none;
 }
-:root[data-bots-look] [data-composer-field][data-bots-tall] [data-composer-attach] {
+:root[data-bots-look] [data-composer-field]:is([data-bots-tall], [data-bots-replying]) [data-composer-attach] {
 	margin-inline-end: auto;
 }
-:root[data-bots-look] [data-composer-field][data-bots-tall] [data-message] {
+:root[data-bots-look] [data-composer-field]:is([data-bots-tall], [data-bots-replying]) [data-message] {
 	--bots-text-inset: 5px;
 	padding-block: 2px;
+}
+:root[data-bots-look] [data-composer-field][data-bots-replying] {
+	--bots-asks: var(--bots-reply-asks);
+}
+:root[data-bots-look]
+	[data-composer-field][data-bots-replying]
+	[data-message][data-empty]:not([data-composing])::before {
+	content: var(--bots-reply-asks);
 }
 /* Markdown as it is typed (markdown-box.ts): a line's mark hangs out of its text, by its own width. */
 :root[data-bots-look] [data-composer-field] [data-bots-line] {
