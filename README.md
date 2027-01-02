@@ -43,7 +43,7 @@ It stands beside the chat from 1100 px of window on, over the chat below that, a
 A routine's prompt lands in the bot's own chat and starts it like a message, using its model as any message does. Times follow the time zone of the browser that made it. Pi has to be running: a time missed by up to 6 hours runs once when Pi is back, an older one is skipped. It runs only while whoever set it last may write in that chat, and not while the bot is archived. Schedules only: no webhooks.
 
 ## Projects
-Pi Roam's own projects, in a group above Other chats: each a folder holding its chats, which start in its folder on disk. **+** makes one; a project's right-click menu has the rest (new chat in it, rename, share, archive), and a chat's **Move…** puts it in one.
+Pi Roam's own projects, in a group above Other chats: each a folder holding its chats, which start in its folder on disk. **+** makes one; a project's right-click menu has the rest (new chat in it, rename, share, archive), and a chat's **Move…** puts it in one. Regular chats in Projects and Other chats carry a color-coded rounded square (set via **Color** in the chat's `⋯` or right-click menu, using the 11 bot colors) and stay accessible as colored squares when the sidebar is collapsed.
 
 ## Chat text size
 Your settings (your name at the foot of the sidebar), Preferences, Bots: Small (14 px), Like Grok (15 px, the default), Pi's own (16 px) or Large (18 px). It sizes messages and the box you write in, for you on every device.

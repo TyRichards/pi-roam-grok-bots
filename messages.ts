@@ -134,6 +134,8 @@ export const messages = botsPlugin.messages({
 		mentionSessions: "Other sessions",
 		mentionSession: "session",
 		mentionGlobal: "Global",
+		sessionColor: "Color",
+		collapsedSessions: "Chats",
 	},
 });
 export const NAMES = {

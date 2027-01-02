@@ -3,6 +3,7 @@ import { type RefObject, useEffect } from "react";
 
 const LINKS = [
 	"[data-bot] a[href]",
+	"[data-bots-session] a[href]",
 	'[data-bots-projects] [data-coding-item-of="session"] a[href]',
 	'[data-bots-others] [data-coding-item-of="session"] a[href]',
 	"[data-bots-others] [data-coding-pinned-item] a[href]",

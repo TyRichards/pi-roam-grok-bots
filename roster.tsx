@@ -55,6 +55,7 @@ import { messages } from "./messages.ts";
 import { BotPanel, usePanel } from "./panel.tsx";
 import { useParking } from "./providers.tsx";
 import { useRailKeys } from "./rail-keys.ts";
+import { CollapsedSessions, SessionColorPicker, useColoredSessions, useSessionColorRules } from "./session-colors.tsx";
 import { useSheetOf } from "./sheet.ts";
 
 export function Roster({ model }: { readonly model: RailModel }) {
@@ -73,6 +74,8 @@ export function Roster({ model }: { readonly model: RailModel }) {
 	);
 	useHiddenBelow(bots);
 	useBubbles(bots);
+	const sessions = useColoredSessions(model.root);
+	useSessionColorRules(sessions);
 	const sheet = useSheet();
 	const rail = useRef<HTMLElement>(null);
 	useRailKeys(rail);
@@ -279,10 +282,12 @@ export function Roster({ model }: { readonly model: RailModel }) {
 			{list.kind === "ready" && (bots.length === 0 || creating) ? (
 				<Setup bots={bots} onBusy={setCreating} root={model.root} />
 			) : null}
+			<CollapsedSessions model={model} sessions={sessions} />
 			<Projects model={model} />
 			<OtherChats model={model} />
 			<Buttons model={model} />
 			<MoreUnreads bots={bots} rail={rail} />
+			<SessionColorPicker sessions={sessions} />
 			{sheet.isOpen("new") ? (
 				<NewBot onClose={sheet.close} order={nextOrder(bots)} root={model.root} sections={names} />
 			) : null}

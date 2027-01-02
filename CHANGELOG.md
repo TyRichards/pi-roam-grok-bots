@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Added
+- Regular chats in Projects and Other chats show a color-coded rounded square (set via **Color** in the chat's `⋯` or right-click menu, using the 11 Grok Bot colors) and remain accessible as colored rounded squares in the collapsed sidebar.
 - **Alt+Up** / **Alt+Down** steps through every visible bot and chat session in the sidebar, wrapping around at the top and bottom.
 - Mention bots (`trr.bots.bot`, with their avatars and sections) and sessions across projects (`trr.bots.session`, with their project name) using `@` in any chat; clicking a sent chip opens that bot or session, and the receiving agent gets its session id and path.
 - Agents can make a session one of your bots and set its shape, color, section, pin and About (`trr__bots__card__look`).

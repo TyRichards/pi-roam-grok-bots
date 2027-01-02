@@ -3,7 +3,13 @@
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { Components, componentOf, PiSettings, pageHold, thingPage } from "@earendil-works/pi-roam/v1/web";
 import { TitleBarView } from "@earendil-works/pi-roam/v1/web/chrome";
-import { CodingScreenTitle, RailFootView, RailView, SessionStripView } from "@earendil-works/pi-roam/v1/web/coding";
+import {
+	CodingRailActions,
+	CodingScreenTitle,
+	RailFootView,
+	RailView,
+	SessionStripView,
+} from "@earendil-works/pi-roam/v1/web/coding";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { CardKind, RoutineKind, TasksKind } from "./contract.ts";
 import { DrawerPushHold } from "./drawer-push.ts";
@@ -17,6 +23,7 @@ import { botsPlugin } from "./plugin.ts";
 import { ProviderSwitches } from "./providers.tsx";
 import { Roster } from "./roster.tsx";
 import { ClockIcon, RoutineMake } from "./routines.tsx";
+import { sessionColorAction } from "./session-colors.tsx";
 import { TasksIcon } from "./tasks.tsx";
 import { ChatTextHold, chatTextView } from "./text-size.tsx";
 import { LookHold } from "./theme.tsx";
@@ -32,6 +39,7 @@ export default defineFacet((_host, self) => {
 	self.contribute(PiSettings, [
 		{ slot: "things", part: botsPlugin.id("providers"), order: 10, component: ProviderSwitches },
 	]);
+	self.contribute(CodingRailActions, [sessionColorAction]);
 	thingPage(self, TasksKind, { title: messages.message("tasks"), icon: TasksIcon, views: [] });
 	thingPage(self, CardKind, { title: messages.message("card"), icon: TasksIcon, views: [] });
 	thingPage(self, RoutineKind, {

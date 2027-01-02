@@ -89,6 +89,9 @@ export const PLAIN: Look = {
 /** The bot's look as JSON (a mark holds one plain value); `""`: none stored. Read with `lookFrom` (marks.ts). */
 export const BotLook = botsPlugin.mark("look", str({ max: 400 }), "");
 
+/** A non-bot session's sidebar square color (`""`: default gray). */
+export const SessionColor = botsPlugin.mark("session-color", oneOf("", ...COLORS), "");
+
 /** Every bot of the person below a workspace. The page orders them by their look. */
 export const Bots = botsPlugin.selection("bots", {
 	kinds: [SessionWorkspace],
@@ -96,6 +99,17 @@ export const Bots = botsPlugin.selection("bots", {
 	where: marked(IsBot, true),
 	sort: [{ by: "touchedAt", dir: "desc" }],
 });
+
+/** Every non-bot session below a workspace, with its color mark and live status. */
+export const Sessions = botsPlugin.selection("sessions", {
+	kinds: [SessionWorkspace],
+	depth: "below",
+	where: marked(IsBot, false),
+	sort: [{ by: "touchedAt", dir: "desc" }],
+});
+
+/** The page event opening the color picker for a regular session in the sidebar. */
+export const SESSION_COLOR_PICK = "trr.bots.session-color";
 
 /** The bots "Create my bots" makes, each with blank instructions. */
 export const STARTERS: readonly { readonly name: string; readonly look: Look }[] = [
