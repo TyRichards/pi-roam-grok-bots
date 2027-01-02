@@ -347,3 +347,13 @@ export const ProfileKind = botsPlugin.thing("profile", {
 });
 export type ProfileId = IdOf<typeof ProfileKind>;
 export const ProfileId = str<ProfileId>();
+
+/** Whether this person's sidebar has already adopted a shared bot's profile into their bots list. */
+export const ProfileAdopted = botsPlugin.mark("profile-adopted", bool(), false);
+
+/** Every bot profile below a workspace, so invited users automatically see shared bots as bots. */
+export const Profiles = botsPlugin.selection("profiles", {
+	kinds: [ProfileKind],
+	depth: "everything",
+	sort: [{ by: "touchedAt", dir: "asc" }],
+});

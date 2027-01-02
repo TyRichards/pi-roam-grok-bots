@@ -53,6 +53,7 @@ import {
 } from "./marks.ts";
 import { messages } from "./messages.ts";
 import { BotPanel, usePanel } from "./panel.tsx";
+import { SharedProfiles } from "./profile-sync.tsx";
 import { useParking } from "./providers.tsx";
 import { useRailKeys } from "./rail-keys.ts";
 import { CollapsedSessions, SessionColorPicker, useColoredSessions, useSessionColorRules } from "./session-colors.tsx";
@@ -279,6 +280,7 @@ export function Roster({ model }: { readonly model: RailModel }) {
 			))}
 			<ErrorLine text={action.error} />
 			{list.kind === "ready" ? <CardWishes bots={stored} order={nextOrder(stored)} root={model.root} /> : null}
+			{list.kind === "ready" ? <SharedProfiles bots={stored} order={nextOrder(stored)} root={model.root} /> : null}
 			{list.kind === "ready" && (bots.length === 0 || creating) ? (
 				<Setup bots={bots} onBusy={setCreating} root={model.root} />
 			) : null}

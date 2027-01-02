@@ -12,6 +12,8 @@ import {
 	ChatText,
 	IsBot,
 	IsParking,
+	ProfileAdopted,
+	Profiles,
 	SessionColor,
 	Sessions,
 } from "./contract.ts";
@@ -20,8 +22,8 @@ import { serveRoutines } from "./routine-server.ts";
 import { serveTasks } from "./tasks-server.ts";
 
 export default defineFacet((host, self) => {
-	serveMarks(host, [IsBot, BotAbout, BotLook, IsParking, Carried, SessionColor]);
-	serveSelections(host, [Bots, Cards, Sessions]);
+	serveMarks(host, [IsBot, BotAbout, BotLook, IsParking, Carried, SessionColor, ProfileAdopted]);
+	serveSelections(host, [Bots, Cards, Sessions, Profiles]);
 	serveRoutines(host);
 	serveTasks(host);
 	serveCards(host);

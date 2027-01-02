@@ -6,12 +6,12 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { BACKGROUND_CONTEXT as context, MyMarks, type PersonId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { BACKGROUND_CONTEXT as context, type PersonId, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { InstructionsKind } from "@earendil-works/pi-roam/v1/prompt";
 import { makeThing, makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import * as testing from "@earendil-works/pi-roam/v1/testing";
-import { BotLook, IsBot, PLAIN, type ProfileId, ProfileKind } from "../contract.ts";
+import { type ProfileId, ProfileKind } from "../contract.ts";
 
 const HERE = fileURLToPath(new URL("..", import.meta.url));
 const { DESKTOP, openPage, owner, person, refused, TEST_MODEL_PROVIDER, testModelProvider } = testing;
@@ -69,24 +69,7 @@ it("locks bot profile edits to the creator until they allow others to edit", { t
 						root,
 					);
 				}, ctx);
-				// Mark Scout as a bot in Jordan's sidebar.
-				await server.host.root(
-					async (asCollab) => {
-						const marks = await asCollab.get(MyMarks, {});
-						await marks.set({ workspace: botId, row: botId, mark: IsBot.name, value: true }, asCollab);
-						await marks.set(
-							{
-								workspace: botId,
-								row: botId,
-								mark: BotLook.name,
-								value: JSON.stringify({ ...PLAIN, shape: "square", color: "violet", order: 0 }),
-							},
-							asCollab,
-						);
-					},
-					ctx,
-					{ principal: collabPrincipal },
-				);
+				// Do NOT set any MyMarks for Jordan: SharedProfiles should auto-adopt Scout into Jordan's bots list!
 				// 1. Server-side enforcement: Jordan cannot edit profile or toggle openEdit while openEdit is false.
 				await server.host.root(
 					async (asCollab) => {
@@ -105,7 +88,8 @@ it("locks bot profile edits to the creator until they allow others to edit", { t
 	const { browser } = page;
 	try {
 		await page.open("/?app=pi.coding.app");
-		await browser.wait(`document.querySelector('[data-bot="Scout"] a') !== null`);
+		// Invited user with zero prior marks automatically gets Scout as a bot with the creator's square avatar!
+		await browser.wait(`document.querySelector('[data-bot="Scout"] [data-bot-avatar="square"]') !== null`);
 		await browser.click('[data-bot="Scout"] a');
 		await browser.wait(`document.querySelector("[data-bot-pill]") !== null`);
 		await browser.click("[data-bot-pill]");
