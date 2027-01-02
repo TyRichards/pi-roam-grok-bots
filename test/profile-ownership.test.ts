@@ -156,3 +156,70 @@ it("locks bot profile edits to the creator until they allow others to edit", { t
 		await rm(top, { recursive: true, force: true });
 	}
 });
+
+it(
+	"shows shared bots with their avatars to a user invited only to those bot sessions (no Global role)",
+	{
+		timeout: 110_000,
+	},
+	async () => {
+		const top = await mkdtemp(join(tmpdir(), "bots-invited-"));
+		const copy = join(top, "grok-bots");
+		await cp(HERE, copy, { recursive: true, filter: (path) => basename(path) !== "node_modules" });
+		let botId!: WorkspaceId;
+
+		const page = await openPage(
+			{
+				plugins: [copy, TEST_MODEL_PROVIDER],
+				viewport: DESKTOP,
+				ownServer: "it discovers shared bots via RolePlaces for session-only guests",
+				as: async (server, ctx) => {
+					const creator = await owner(server, ctx);
+					const { pi } = await testing.thingsStore(server.host, ctx);
+					const creatorP = { kind: "person", person: creator.person, name: "Alex" } as const;
+					const provider = await testModelProvider(server, { workspace: pi, by: creatorP }, ctx);
+					const model = { provider, model: "faux-1" as never, thinking: "off" as const };
+					await server.host.root(async (root) => {
+						const things = await root.get(Things, {});
+						const by = { kind: "person", person: creator.person } as const;
+						botId = (
+							await makeWorkspace(
+								things,
+								SessionWorkspace,
+								{ workspace: pi, name: "Scout", input: { model }, by },
+								root,
+							)
+						).workspace;
+						await makeThing(
+							things,
+							ProfileKind,
+							{
+								workspace: botId,
+								name: "Bot profile",
+								input: { shape: "triangle", color: "green", about: "Shared bot." },
+								by,
+							},
+							root,
+						);
+					}, ctx);
+					const guest = await person(server, { name: "Sam", in: [botId], role: "participant" }, ctx);
+					return { kind: "person", person: guest.person, name: "Sam" };
+				},
+			},
+			context,
+		);
+		const { browser } = page;
+		try {
+			await page.open("/?app=pi.coding.app");
+			await browser.wait(`document.querySelector('[data-bot="Scout"] [data-bot-avatar="triangle"]') !== null`);
+			assert.equal(
+				await browser.evaluate<boolean>(`document.querySelector("[data-bots-others]").innerText.includes("Scout")`),
+				false,
+			);
+			assert.deepEqual(browser.errors, []);
+		} finally {
+			await page.close(context);
+			await rm(top, { recursive: true, force: true });
+		}
+	},
+);

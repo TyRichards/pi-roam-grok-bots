@@ -39,6 +39,7 @@ import { useBubbles } from "./bubbles.ts";
 import { CardWishes } from "./cards.tsx";
 import { NEW_BOT, STARTERS } from "./contract.ts";
 import { EditBot, NewBot } from "./editor.tsx";
+import { useInvitedBots } from "./invited-bots.tsx";
 import { Setup } from "./make.tsx";
 import {
 	type Bot,
@@ -61,7 +62,10 @@ import { useSheetOf } from "./sheet.ts";
 
 export function Roster({ model }: { readonly model: RailModel }) {
 	const { t } = useMessages(messages);
-	const { list, bots: stored } = useBots(model.root);
+	const { list, bots: ownStored } = useBots(model.root);
+	const invitedMode = list.kind === "unavailable" || list.kind === "failed";
+	const invited = useInvitedBots(model.root, invitedMode);
+	const stored = invitedMode ? invited.bots : ownStored;
 	// A move shows at once: its looks stand in for the stored ones until all are written.
 	const [moving, setMoving] = useState<ReadonlyMap<WorkspaceId, Bot["look"]>>();
 	const bots = useMemo(
@@ -246,7 +250,7 @@ export function Roster({ model }: { readonly model: RailModel }) {
 					<AddIcon />
 				</IconButton>
 			</div>
-			{list.kind === "failed" ? <ErrorLine text={list.error} /> : null}
+			{invited.probes}
 			{narrow && onlyUnread && unread.length === 0 ? <p className={styles.none}>{t("noUnread")}</p> : null}
 			{narrow && pinned.length > 0 ? <h3 className={styles.label}>{t("pinnedLabel")}</h3> : null}
 			{pinned.length === 0 && !draggedBot ? null : (
