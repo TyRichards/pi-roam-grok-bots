@@ -15,6 +15,7 @@ import {
 import { markOf } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Actions } from "./actions.tsx";
 import { Avatar } from "./avatar.tsx";
 import styles from "./bots.module.css";
 import { BOT_PANEL, BotAbout, type Look } from "./contract.ts";
@@ -88,7 +89,7 @@ export function BotPanel({
 			<SheetFrame onClose={onClose} title={bot.row.name}>
 				<div className={styles.panelBody} data-bot-panel="sheet">
 					{settings}
-					<Inside bot={bot} named={false} />
+					<Inside bot={bot} named={false} onRun={onClose} />
 				</div>
 			</SheetFrame>
 		);
@@ -159,13 +160,14 @@ function Aside({
 	);
 }
 
-function Inside({ bot, named }: { readonly bot: Bot; readonly named: boolean }) {
+function Inside({ bot, named, onRun }: { readonly bot: Bot; readonly named: boolean; readonly onRun?: () => void }) {
 	const profileState = useBotProfile(bot.row.row);
 	return (
 		<>
 			<Face bot={bot} profileState={profileState} />
 			{named ? <h2 className={styles.panelName}>{bot.row.name}</h2> : null}
 			<About bot={bot} profileState={profileState} />
+			<Actions onRun={onRun} session={bot.row.row} />
 			<Tasks session={bot.row.row} />
 			<Routines session={bot.row.row} />
 		</>

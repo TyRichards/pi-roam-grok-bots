@@ -32,9 +32,14 @@ import {
 	thingTools,
 } from "@earendil-works/pi-roam/v1/worker/harness";
 import {
+	ACTIONS_MAX,
+	ActionInput,
+	type ActionsId,
+	ActionsKind,
 	type CardId,
 	CardKind,
 	COLORS,
+	QuickAction,
 	SHAPES,
 	Task,
 	type TaskLink,
@@ -59,6 +64,11 @@ export default defineFacet((_host, self) => {
 			"Bots: makes a session one of the person's bots in their sidebar, with its avatar (shape, color), section and pin; " +
 			"and gives the person a download button for a file in the chat.",
 		tools: ({ here }) => [look(here), download()],
+	});
+	thingTools(self, ActionsKind, {
+		description:
+			"Your sidebar quick-action buttons shown above Tasks. List or set buttons that send a prompt into this chat when clicked.",
+		tools: ({ here }) => [listActions(here), setActions(here)],
 	});
 	mentionsWorker(self);
 });
@@ -264,6 +274,71 @@ function complete(here: Here) {
 					const task = await held.update({ task: id, done: true, ...full }, ctx);
 					const lists = await Promise.all((await listsOf(here, ctx)).map((each) => tasksIn(each, ctx)));
 					return { task, left: lists.flat().filter((each) => !each.done && each.task !== id).length };
+				}, context),
+			),
+	});
+}
+
+async function actionsIn(here: Here, ctx: Scope): Promise<ActionsId | undefined> {
+	const things = await ctx.get(ThingsList, {
+		workspace: here.info.value.workspace,
+		kind: ActionsKind.name,
+		from: "",
+	});
+	const listed = await things.list.watch(ctx);
+	await listed.stop();
+	return listed.value.rows
+		.flatMap((row) => (row.from === null ? [idOf(ActionsKind, row) ?? []].flat() : []))
+		.sort()[0];
+}
+
+function listActions(here: Here) {
+	return defineTool({
+		name: "list",
+		description: "Lists your sidebar quick-action buttons. Answers `{ title, actions }`.",
+		parameters: obj({}),
+		structuredOutputSchema: obj({ title: str(), actions: arr(QuickAction) }),
+		replay: "safe",
+		execute: async (_args, _api, context) =>
+			answered(
+				await chord(async (ctx) => {
+					const id = await actionsIn(here, ctx);
+					if (id === undefined) return { title: "", actions: [] };
+					const held = await getThingWith(ActionsKind, id, "read", ctx);
+					return { title: held.title.value, actions: [...held.actions.value] };
+				}, context),
+			),
+	});
+}
+
+function setActions(here: Here) {
+	return defineTool({
+		name: "set",
+		description:
+			"Sets or replaces your sidebar quick-action buttons shown above Tasks. Clicking a button sends its `prompt` into this chat. Pass `actions: []` to hide the section. Answers `{ title, actions }`.",
+		parameters: obj({
+			title: opt(described(str({ min: 1, max: 60, pattern: "\\S" }), "Section heading shown above the buttons.")),
+			actions: described(arr(ActionInput, { max: ACTIONS_MAX }), "Ordered list of buttons (`label` and `prompt`)."),
+		}),
+		structuredOutputSchema: obj({ title: str(), actions: arr(QuickAction) }),
+		execute: async ({ title, actions }, _api, context) =>
+			answered(
+				await chord(async (ctx) => {
+					const existing = await actionsIn(here, ctx);
+					if (existing === undefined) {
+						const made = await makeAsAgents(
+							here,
+							undefined,
+							ActionsKind,
+							{ name: title ?? "Quick actions", input: { ...(title === undefined ? {} : { title }), actions } },
+							ctx,
+						);
+						const held = await getThingWith(ActionsKind, made, "read", ctx);
+						return { title: held.title.value, actions: [...held.actions.value] };
+					}
+					const held = await getThingWith(ActionsKind, existing, "write", ctx);
+					const next = await held.set({ ...(title === undefined ? {} : { title }), actions }, ctx);
+					return { title: title ?? held.title.value, actions: [...next] };
 				}, context),
 			),
 	});

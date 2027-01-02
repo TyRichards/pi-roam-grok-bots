@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Added
+- Sidebar quick-action buttons (`trr.bots.actions`, `trr__bots__actions__list` / `trr__bots__actions__set`): configurable per-bot buttons shown above **Tasks** in a bot's panel that send a prompt into the chat when clicked.
 - Creator-owned bot profiles (`trr.bots.profile`): a bot's name, avatar, description (About), and instructions (`AGENTS.md`) are controlled by the original user who created the bot unless they turn on **Allow others to edit** in Bot settings.
 - Hovering a bot's reply bubble reveals **Emoji** (`👍 ❤️ 😂 😮 😢 🙏`), **Reply** (opens a quote bar at the top of the message box with `"Reply..."` and sends it as a quoted reply), and **More** (`Copy`, `Copy request ID`, `Read aloud`) to the right of the bubble.
 - A big Download button for a file in the chat (`trr__bots__card__download`), which saves it on the device you are using.

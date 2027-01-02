@@ -1065,6 +1065,40 @@ ul.card {
 	padding: 5px;
 	white-space: normal;
 }
+.actionGrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: stretch;
+	gap: 8px;
+	padding: 8px;
+	white-space: normal;
+}
+.actionButton {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-block-size: 38px;
+	padding: 8px 10px;
+	border: 1px solid var(--bots-line);
+	border-radius: 12px;
+	background: var(--bots-surface);
+	color: var(--bots-text);
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 500;
+	text-align: center;
+	cursor: pointer;
+	transition:
+		background 120ms ease,
+		border-color 120ms ease;
+}
+.actionButton:hover:not(:disabled) {
+	background: var(--bots-raised-hover);
+	border-color: var(--bots-quiet);
+}
+.actionButton:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
 .routine {
 	display: flex;
 	flex-wrap: wrap;
@@ -1104,7 +1138,7 @@ ul.card {
 .routineOpen .clock {
 	color: var(--bots-quiet);
 }
-:is(.panelButton, .faceButton, .quietButton, .card, .routineOpen, .days button):focus-visible {
+:is(.panelButton, .faceButton, .quietButton, .card, .actionButton, .routineOpen, .days button):focus-visible {
 	outline: 2px solid var(--bots-accent);
 }
 .facePicker {

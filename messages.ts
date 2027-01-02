@@ -154,6 +154,12 @@ export const messages = botsPlugin.messages({
 		ownerOnlyNotice: "Only this bot's creator can edit its name, avatar, description, and instructions.",
 		ownerOnlyError: "Only the bot's creator can edit this bot.",
 		ownerOnlyPermissionError: "Only the bot's creator can change editing permissions.",
+		actions: "Quick actions",
+		tickRun: "Run",
+		actionGone: "That action isn't there any more.",
+		actionsNeedsBot: "Quick actions live in a bot's chat.",
+		actionsPersonOnly: "Only a person can run a quick action.",
+		actionsMayNotSend: "You can't send messages in this chat.",
 	},
 });
 export const NAMES = {

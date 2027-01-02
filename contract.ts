@@ -357,3 +357,37 @@ export const Profiles = botsPlugin.selection("profiles", {
 	depth: "everything",
 	sort: [{ by: "touchedAt", dir: "asc" }],
 });
+
+const ActionTitle = str({ min: 1, max: 60, pattern: "\\S" });
+const ActionLabel = str({ min: 1, max: 60, pattern: "\\S" });
+const ActionPrompt = str({ min: 1, max: 4_000, pattern: "\\S" });
+
+/** Input for creating or replacing a bot's sidebar quick-action button. */
+export const ActionInput = obj({ label: ActionLabel, prompt: ActionPrompt });
+export type ActionInput = Static<typeof ActionInput>;
+
+/** A clickable quick-action button in a bot's sidebar panel that sends `prompt` into the bot's chat. */
+export const QuickAction = obj({ id: str({ min: 1, max: 60 }), label: ActionLabel, prompt: ActionPrompt });
+export type QuickAction = Static<typeof QuickAction>;
+
+/** The most quick-action buttons a bot's panel holds. */
+export const ACTIONS_MAX = 12;
+
+/** A bot's sidebar quick-action buttons, shown above Tasks in its panel. */
+export const ActionsKind = botsPlugin.thing("actions", {
+	version: 1,
+	make: { atLeast: editor },
+	input: obj({ title: opt(ActionTitle), actions: opt(arr(ActionInput, { max: ACTIONS_MAX })) }),
+	state: { title: str(), actions: arr(QuickAction) },
+	methods: {
+		set: method(obj({ title: opt(ActionTitle), actions: arr(ActionInput, { max: ACTIONS_MAX }) }), arr(QuickAction)),
+		trigger: method(obj({ id: str({ min: 1, max: 60 }) })),
+	},
+	ticks: {
+		read: { label: messages.message("tickRead"), gives: ["title", "actions"], atLeast: viewer },
+		run: { label: messages.message("tickRun"), for: "people", gives: ["read", "trigger"], atLeast: editor },
+		write: { label: messages.message("tickWrite"), gives: ["read", "set"], atLeast: editor },
+	},
+});
+export type ActionsId = IdOf<typeof ActionsKind>;
+export const ActionsId = str<ActionsId>();

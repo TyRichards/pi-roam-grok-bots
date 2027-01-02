@@ -12,7 +12,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web/coding";
 import { preferenceView } from "@earendil-works/pi-roam/v1/web/preferences";
 import { AnswerFoot, toolCard } from "@earendil-works/pi-roam/v1/web/transcript";
-import { CardKind, ProfileKind, RoutineKind, TasksKind } from "./contract.ts";
+import { ActionsKind, CardKind, ProfileKind, RoutineKind, TasksKind } from "./contract.ts";
 import { DOWNLOAD_CARD, DOWNLOAD_TOOL } from "./download.tsx";
 import { DrawerPushHold } from "./drawer-push.ts";
 import { Foot } from "./foot.tsx";
@@ -45,6 +45,7 @@ export default defineFacet((_host, self) => {
 	]);
 	self.contribute(CodingRailActions, [sessionColorAction]);
 	thingPage(self, TasksKind, { title: messages.message("tasks"), icon: TasksIcon, views: [] });
+	thingPage(self, ActionsKind, { title: messages.message("actions"), icon: TasksIcon, views: [] });
 	thingPage(self, CardKind, { title: messages.message("card"), icon: TasksIcon, views: [] });
 	thingPage(self, ProfileKind, { title: messages.message("profile"), icon: TasksIcon, views: [] });
 	thingPage(self, RoutineKind, {
