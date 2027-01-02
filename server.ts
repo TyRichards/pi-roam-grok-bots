@@ -15,6 +15,7 @@ import {
 	SessionColor,
 	Sessions,
 } from "./contract.ts";
+import { serveProfiles } from "./profile-server.ts";
 import { serveRoutines } from "./routine-server.ts";
 import { serveTasks } from "./tasks-server.ts";
 
@@ -24,5 +25,6 @@ export default defineFacet((host, self) => {
 	serveRoutines(host);
 	serveTasks(host);
 	serveCards(host);
+	serveProfiles(host);
 	self.contribute(Preferences, [ChatText]);
 });

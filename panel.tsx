@@ -21,6 +21,7 @@ import { BOT_PANEL, BotAbout, type Look } from "./contract.ts";
 import { Faces } from "./faces.tsx";
 import { type Bot, useSetAbout, useSetLook } from "./marks.ts";
 import { messages } from "./messages.ts";
+import { type BotProfileState, useBotProfile } from "./profile.ts";
 import { Routines } from "./routines.tsx";
 import { Tasks } from "./tasks.tsx";
 
@@ -159,36 +160,59 @@ function Aside({
 }
 
 function Inside({ bot, named }: { readonly bot: Bot; readonly named: boolean }) {
+	const profileState = useBotProfile(bot.row.row);
 	return (
 		<>
-			<Face bot={bot} />
+			<Face bot={bot} profileState={profileState} />
 			{named ? <h2 className={styles.panelName}>{bot.row.name}</h2> : null}
-			<About bot={bot} />
+			<About bot={bot} profileState={profileState} />
 			<Tasks session={bot.row.row} />
 			<Routines session={bot.row.row} />
 		</>
 	);
 }
 
-/** The bot's face; a press opens the shapes and colours, each pick stored at once, Reset going back to the first. */
-function Face({ bot }: { readonly bot: Bot }) {
+/** The bot's face; a press opens the shapes and colours when allowed, each pick stored at once. */
+function Face({ bot, profileState }: { readonly bot: Bot; readonly profileState: BotProfileState }) {
 	const { t } = useMessages(messages);
 	const setLook = useSetLook();
 	const action = useAction();
-	const [before, setBefore] = useState(bot.look);
+	const canonical: Look =
+		profileState.profile === undefined
+			? bot.look
+			: { ...bot.look, shape: profileState.profile.shape, color: profileState.profile.color };
+	const [before, setBefore] = useState(canonical);
 	// The picks so far, shown until the list follows: a second pick builds on the first.
 	const [draft, setDraft] = useState<Look>();
-	const look = draft ?? bot.look;
+	const look = draft ?? canonical;
+	const storedAbout = bot.row.marks[BotAbout.name];
+	const aboutFallback = profileState.profile?.about ?? (typeof storedAbout === "string" ? storedAbout : "");
 	const pick = async (next: Look) => {
 		setDraft(next);
-		await action.overlap(async (ctx) => setLook?.(bot.row.row, next, ctx));
+		await action.overlap(async (ctx) => {
+			await profileState.saveProfile(
+				{ shape: next.shape, color: next.color },
+				{ shape: canonical.shape, color: canonical.color, about: aboutFallback },
+				ctx,
+			);
+			await setLook?.(bot.row.row, next, ctx);
+		});
 		setDraft((now) => (now === next ? undefined : now));
 	};
+	if (!profileState.canEdit) {
+		return (
+			<div className={styles.panelFace} data-bot-face-readonly="">
+				<span className={styles.faceReadOnly}>
+					<Avatar look={look} size={88} working={markOf(bot.row) === "working"} />
+				</span>
+			</div>
+		);
+	}
 	return (
 		<div className={styles.panelFace}>
 			<Popover.Root
 				onOpenChange={(open) => {
-					if (open) setBefore(bot.look);
+					if (open) setBefore(canonical);
 				}}
 			>
 				<Popover.Trigger
@@ -228,23 +252,40 @@ function Face({ bot }: { readonly bot: Bot }) {
 	);
 }
 
-/** What the bot is for: a press on the words writes them, leaving the field stores them. */
-function About({ bot }: { readonly bot: Bot }) {
+/** What the bot is for: a press on the words writes them (when allowed), leaving the field stores them. */
+function About({ bot, profileState }: { readonly bot: Bot; readonly profileState: BotProfileState }) {
 	const { t } = useMessages(messages);
 	const setAbout = useSetAbout();
 	const action = useAction();
 	const stored = bot.row.marks[BotAbout.name];
-	const about = typeof stored === "string" ? stored : "";
+	const about = profileState.profile?.about ?? (typeof stored === "string" ? stored : "");
 	const [draft, setDraft] = useState<string>();
 	const [saving, setSaving] = useState<string>();
 	const save = async () => {
 		const next = (draft ?? about).trim();
 		if (next === about) return setDraft(undefined);
 		setSaving(next);
-		const done = await action.run(async (ctx) => setAbout?.(bot.row.row, next, ctx));
+		const done = await action.run(async (ctx) => {
+			await profileState.saveProfile({ about: next }, { shape: bot.look.shape, color: bot.look.color, about }, ctx);
+			await setAbout?.(bot.row.row, next, ctx);
+		});
 		if (done.kind === "done") setDraft(undefined);
 		setSaving(undefined);
 	};
+	if (!profileState.canEdit) {
+		return (
+			<section className={styles.panelSection}>
+				<h3>{t("about")}</h3>
+				<div
+					className={`${styles.card} ${styles.aboutReadOnly}`}
+					data-bot-about-readonly=""
+					data-empty={about === "" ? "" : undefined}
+				>
+					{about || t("aboutEmpty")}
+				</div>
+			</section>
+		);
+	}
 	return (
 		<section className={styles.panelSection}>
 			<h3>{t("about")}</h3>

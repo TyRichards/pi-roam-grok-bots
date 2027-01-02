@@ -14,6 +14,7 @@ import {
 	obj,
 	oneOf,
 	opt,
+	PersonId,
 	SessionId,
 	type Static,
 	str,
@@ -298,3 +299,51 @@ export const BotMention = defineMentionType(botsPlugin.id("bot"), MentionSession
 
 /** Mentioning any non-bot session outside the current workspace (`@Site Migration`). */
 export const ProjectSessionMention = defineMentionType(botsPlugin.id("session"), MentionSessionSubject);
+
+/** Canonical shared profile of a bot: its creator (`owner`), whether others may edit it, and its avatar + description. */
+export const BotProfile = obj({
+	owner: PersonId,
+	openEdit: bool(),
+	shape: oneOf(...SHAPES),
+	color: oneOf(...COLORS),
+	about: str({ max: 600 }),
+});
+export type BotProfile = Static<typeof BotProfile>;
+
+/**
+ * A bot's shared profile, living in its session. Only the original creator (`owner`) may edit name, avatar,
+ * description and instructions unless they turn on `openEdit`.
+ */
+export const ProfileKind = botsPlugin.thing("profile", {
+	version: 1,
+	make: { atLeast: editor, for: "people" },
+	input: obj({
+		shape: oneOf(...SHAPES),
+		color: oneOf(...COLORS),
+		about: str({ max: 600 }),
+		openEdit: opt(bool()),
+	}),
+	state: { profile: union([BotProfile, nul()]) },
+	methods: {
+		update: method(
+			obj({
+				shape: opt(oneOf(...SHAPES)),
+				color: opt(oneOf(...COLORS)),
+				about: opt(str({ max: 600 })),
+			}),
+			BotProfile,
+		),
+		setOpenEdit: method(obj({ open: bool() }), BotProfile),
+	},
+	ticks: {
+		read: { label: messages.message("tickRead"), gives: ["profile"], atLeast: viewer },
+		edit: {
+			label: messages.message("tickEdit"),
+			for: "people",
+			gives: ["read", "update", "setOpenEdit"],
+			atLeast: editor,
+		},
+	},
+});
+export type ProfileId = IdOf<typeof ProfileKind>;
+export const ProfileId = str<ProfileId>();

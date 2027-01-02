@@ -40,7 +40,7 @@ It stands beside the chat from 1100 px of window on, over the chat below that, a
 - **About**: a note on what the bot is for. It is yours alone and the bot never reads it.
 - **Tasks**: the few big things the bot is on, each with a box to check and, if you like, progress ("5 / 42") and a link a press opens. Drag them into order; done ones fold away. The bot has tools for its own list (`trr__bots__tasks__list`, `add`, `update`, `complete`), and what it changes shows at once. Deleting and reordering are yours.
 - **Routines**: prompts sent to the bot on a schedule, on the days and at the time you pick or every hour, each with a switch. Press one to change it, run it now or delete it.
-- The gear opens Bot settings: name, section, pin, instructions, Remove from bots.
+- The gear opens Bot settings: name, section, pin, instructions, **Allow others to edit** (for the bot's creator), Remove from bots. Only the original creator can edit a bot's name, avatar, description (About), and instructions unless they turn on **Allow others to edit** (or for existing bots, the session's Admin claims ownership).
 
 A routine's prompt lands in the bot's own chat and starts it like a message, using its model as any message does. Times follow the time zone of the browser that made it. Pi has to be running: a time missed by up to 6 hours runs once when Pi is back, an older one is skipped. It runs only while whoever set it last may write in that chat, and not while the bot is archived. Schedules only: no webhooks.
 

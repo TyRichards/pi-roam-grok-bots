@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Added
+- Creator-owned bot profiles (`trr.bots.profile`): a bot's name, avatar, description (About), and instructions (`AGENTS.md`) are controlled by the original user who created the bot unless they turn on **Allow others to edit** in Bot settings.
 - Hovering a bot's reply bubble reveals **Emoji** (`👍 ❤️ 😂 😮 😢 🙏`), **Reply** (opens a quote bar at the top of the message box with `"Reply..."` and sends it as a quoted reply), and **More** (`Copy`, `Copy request ID`, `Read aloud`) to the right of the bubble.
 - A big Download button for a file in the chat (`trr__bots__card__download`), which saves it on the device you are using.
 - Regular chats in Projects and Other chats show a color-coded rounded square (set via **Color** in the chat's `⋯` or right-click menu, using the 11 Grok Bot colors) and remain accessible as colored rounded squares in the collapsed sidebar.

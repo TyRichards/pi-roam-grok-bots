@@ -1,5 +1,5 @@
 // The bot editor, for a new bot and an existing one: its face large, its name, the shapes, the colours and its place.
-import { Button, ButtonLink, Input, Stack } from "@earendil-works/elanor-react";
+import { Button, ButtonLink, Input, Stack, Switch } from "@earendil-works/elanor-react";
 import { idOf, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { InstructionsKind } from "@earendil-works/pi-roam/v1/prompt";
 import {
@@ -14,11 +14,12 @@ import {
 import { useId, useState } from "react";
 import { Avatar } from "./avatar.tsx";
 import styles from "./bots.module.css";
-import { type Look, PLAIN } from "./contract.ts";
+import { BotAbout, type Look, PLAIN } from "./contract.ts";
 import { Faces } from "./faces.tsx";
 import { useBotModel, useMakeBot } from "./make.tsx";
 import { type Bot, useSetLook } from "./marks.ts";
 import { messages } from "./messages.ts";
+import { useBotProfile } from "./profile.ts";
 
 const NO_READ = [] as const;
 const ONLY_INSTRUCTIONS = { kind: InstructionsKind };
@@ -45,27 +46,82 @@ export function EditBot({
 	const things = useThings(session, ONLY_INSTRUCTIONS);
 	const own = things.kind === "ready" ? things.rows.find((row) => row.from === null) : undefined;
 	const instructions = own === undefined ? undefined : idOf(InstructionsKind, own);
+	const profileState = useBotProfile(session);
+	const storedAbout = bot.row.marks[BotAbout.name];
+	const fallbackAbout = profileState.profile?.about ?? (typeof storedAbout === "string" ? storedAbout : "");
+	const canonicalLook: Look =
+		profileState.profile === undefined
+			? bot.look
+			: { ...bot.look, shape: profileState.profile.shape, color: profileState.profile.color };
 	const [name, setName] = useState(bot.row.name);
-	const [look, setDraft] = useState(bot.look);
+	const [look, setDraft] = useState(canonicalLook);
 	const save = async (next: Look | null) => {
 		const done = await action.run(async (ctx) => {
 			const wanted = name.trim();
-			if (next !== null && wanted !== "" && wanted !== bot.row.name) await rename?.setName({ name: wanted }, ctx);
+			if (profileState.canEdit && next !== null && wanted !== "" && wanted !== bot.row.name)
+				await rename?.setName({ name: wanted }, ctx);
 			const tidied = next === null ? null : tidy(next);
-			const moves = tidied !== null && (tidied.section !== bot.look.section || tidied.pinned !== bot.look.pinned);
-			await setLook?.(session, moves ? { ...tidied, order: last } : tidied, ctx);
+			if (
+				profileState.canEdit &&
+				tidied !== null &&
+				(tidied.shape !== canonicalLook.shape || tidied.color !== canonicalLook.color)
+			) {
+				await profileState.saveProfile(
+					{ shape: tidied.shape, color: tidied.color },
+					{ shape: canonicalLook.shape, color: canonicalLook.color, about: fallbackAbout },
+					ctx,
+				);
+			}
+			const finalLook =
+				tidied === null
+					? null
+					: profileState.canEdit
+						? tidied
+						: { ...tidied, shape: canonicalLook.shape, color: canonicalLook.color };
+			const moves =
+				finalLook !== null && (finalLook.section !== bot.look.section || finalLook.pinned !== bot.look.pinned);
+			await setLook?.(session, moves ? { ...finalLook, order: last } : finalLook, ctx);
 		});
 		if (done.kind === "done") onClose();
 	};
 	return (
 		<SheetFrame onClose={onClose} title={t("editTitle")}>
 			<Fields
+				canEditFace={profileState.canEdit}
 				sections={sections}
 				look={look}
 				name={name}
 				onLook={setDraft}
-				onName={rename === undefined ? undefined : setName}
+				onName={profileState.canEdit && rename !== undefined ? setName : undefined}
 			/>
+			{profileState.isOwner ? (
+				<div className={styles.ownerSwitch}>
+					<div className={styles.ownerSwitchRow}>
+						<span>{t("allowOthersEdit")}</span>
+						<Switch.Root
+							aria-label={t("allowOthersEdit")}
+							checked={profileState.profile?.openEdit === true}
+							data-bot-open-edit=""
+							onCheckedChange={(open: boolean) =>
+								void action.run((ctx) =>
+									profileState.setOpenEdit(
+										open,
+										{ shape: canonicalLook.shape, color: canonicalLook.color, about: fallbackAbout },
+										ctx,
+									),
+								)
+							}
+						>
+							<Switch.Thumb />
+						</Switch.Root>
+					</div>
+					<p className={styles.quiet}>{t("allowOthersEditHint")}</p>
+				</div>
+			) : !profileState.loading && !profileState.canEdit ? (
+				<p className={styles.quiet} data-bot-owner-only="">
+					{t("ownerOnlyNotice")}
+				</p>
+			) : null}
 			<Stack align="center" direction="row" gap="small" wrap="wrap">
 				<Button
 					data-bot-save=""
@@ -75,8 +131,9 @@ export function EditBot({
 				>
 					{t("save")}
 				</Button>
-				{instructions === undefined ? null : (
+				{instructions === undefined || !profileState.canEdit ? null : (
 					<ButtonLink
+						data-bot-instructions=""
 						hierarchy="secondary"
 						href={links.href({
 							kind: "thing",
@@ -147,12 +204,14 @@ function Fields({
 	name,
 	onLook,
 	onName,
+	canEditFace = true,
 }: {
 	readonly look: Look;
 	readonly sections: readonly string[];
 	readonly name: string;
 	readonly onLook: (look: Look) => void;
 	readonly onName: ((name: string) => void) | undefined;
+	readonly canEditFace?: boolean;
 }) {
 	const { t } = useMessages(messages);
 	const known = useId();
@@ -169,7 +228,7 @@ function Fields({
 				placeholder={t("name")}
 				value={name}
 			/>
-			<Faces look={look} onLook={onLook} />
+			{canEditFace ? <Faces look={look} onLook={onLook} /> : null}
 			<div className={styles.places}>
 				<Input
 					aria-label={t("place")}

@@ -12,7 +12,7 @@ import { useNearestDefaults } from "@earendil-works/pi-roam/v1/web/sessions";
 import { useState } from "react";
 import { Avatar } from "./avatar.tsx";
 import styles from "./bots.module.css";
-import { type Look, STARTERS } from "./contract.ts";
+import { type Look, ProfileKind, STARTERS } from "./contract.ts";
 import { type Bot, useSetLook } from "./marks.ts";
 import { messages } from "./messages.ts";
 
@@ -55,6 +55,12 @@ export function useMakeBot(root: WorkspaceId) {
 		);
 		// Its look first: whatever fails after it, the bot is in the sidebar and never made twice.
 		await setLook(workspace, look, ctx);
+		await makeIn(
+			workspace,
+			ProfileKind,
+			{ name: "Bot profile", input: { shape: look.shape, color: look.color, about: "" } },
+			ctx,
+		);
 		await makeIn(workspace, InstructionsKind, { name: `${name} instructions`, input: { text: "" } }, ctx);
 		return workspace;
 	};

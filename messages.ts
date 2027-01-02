@@ -148,6 +148,12 @@ export const messages = botsPlugin.messages({
 		stopReading: "Stop reading",
 		cancelReply: "Cancel reply",
 		replyPlaceholder: "Reply...",
+		profile: "Bot profile",
+		allowOthersEdit: "Allow others to edit",
+		allowOthersEditHint: "Let other people in this chat edit the bot's name, avatar, description, and instructions.",
+		ownerOnlyNotice: "Only this bot's creator can edit its name, avatar, description, and instructions.",
+		ownerOnlyError: "Only the bot's creator can edit this bot.",
+		ownerOnlyPermissionError: "Only the bot's creator can change editing permissions.",
 	},
 });
 export const NAMES = {

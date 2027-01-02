@@ -1884,6 +1884,32 @@ a.taskWords:hover .taskTitle {
 	block-size: 14px;
 }
 
+.faceReadOnly {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 4px;
+}
+.aboutReadOnly {
+	cursor: default;
+}
+.ownerSwitch {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: var(--bots-raised);
+	border: 1px solid var(--bots-line-soft);
+}
+.ownerSwitchRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	font: var(--semantic-typography-ui-secondary);
+}
+
 /* A file offered in the chat. */
 .offer {
 	margin-block: 8px;
