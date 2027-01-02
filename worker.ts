@@ -42,6 +42,7 @@ import {
 	type TasksId,
 	TasksKind,
 } from "./contract.ts";
+import { mentionsWorker } from "./mentions-worker.ts";
 
 type Here = SessionObjects["here"];
 type Scope = Ctx<PiRoamPrincipal>;
@@ -58,6 +59,7 @@ export default defineFacet((_host, self) => {
 			"Bots: makes a session one of the person's bots in their sidebar, with its avatar (shape, color), section and pin.",
 		tools: ({ here }) => [look(here)],
 	});
+	mentionsWorker(self);
 });
 
 /** How to use them, on demand. */

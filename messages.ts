@@ -126,6 +126,14 @@ export const messages = botsPlugin.messages({
 		routineBadZone: "That time zone isn't known here.",
 		routineNoDay: "Pick at least one day.",
 		cantPark: "You can't switch providers here.",
+		mentionBots: "Bots",
+		mentionBot: "bot",
+		mentionBotTooltip: (label: string) => `${label} · bot`,
+		mentionUnavailable: "Pi can't read this",
+		mentionNotRead: "Pi couldn't read this",
+		mentionSessions: "Other sessions",
+		mentionSession: "session",
+		mentionGlobal: "Global",
 	},
 });
 export const NAMES = {

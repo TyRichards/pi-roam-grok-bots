@@ -8,6 +8,7 @@
 		"pi.coding",
 		"pi.sessions",
 		"pi.transcript",
+		"pi.mentions",
 		"pi.commands",
 		"pi.chrome",
 		"pi.preferences",

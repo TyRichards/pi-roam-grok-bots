@@ -9,6 +9,7 @@ import { CardKind, RoutineKind, TasksKind } from "./contract.ts";
 import { DrawerPushHold } from "./drawer-push.ts";
 import { Foot } from "./foot.tsx";
 import { MarkdownBoxHold } from "./markdown-box.ts";
+import { mentionsPage } from "./mentions-web.tsx";
 import { MessageBoxHold } from "./message-box.ts";
 import { messages } from "./messages.ts";
 import { Bar, ScreenTitle, Views } from "./phone.tsx";
@@ -45,5 +46,6 @@ export default defineFacet((_host, self) => {
 	pageHold(self, MessageBoxHold);
 	pageHold(self, DrawerPushHold);
 	preferenceView(self, chatTextView);
+	mentionsPage(self);
 	self.contribute(Translations, messages.translations);
 });

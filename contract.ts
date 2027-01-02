@@ -14,6 +14,7 @@ import {
 	obj,
 	oneOf,
 	opt,
+	SessionId,
 	type Static,
 	str,
 	type ThingId,
@@ -21,6 +22,7 @@ import {
 	viewer,
 	WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
+import { defineMentionType } from "@earendil-works/pi-roam/v1/mentions";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { messages } from "./messages.ts";
 import { botsPlugin } from "./plugin.ts";
@@ -272,3 +274,13 @@ export const Cards = botsPlugin.selection("cards", {
 	depth: "everything",
 	sort: [{ by: "touchedAt", dir: "asc" }],
 });
+
+/** What a bot or cross-project session mention names: its session workspace id. */
+export const MentionSessionSubject = obj({ session: SessionId });
+export type MentionSessionSubject = Static<typeof MentionSessionSubject>;
+
+/** Mentioning a bot anywhere in Pi Roam (`@Chief`, `@Dev`). */
+export const BotMention = defineMentionType(botsPlugin.id("bot"), MentionSessionSubject);
+
+/** Mentioning any non-bot session outside the current workspace (`@Site Migration`). */
+export const ProjectSessionMention = defineMentionType(botsPlugin.id("session"), MentionSessionSubject);

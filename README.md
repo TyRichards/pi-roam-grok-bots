@@ -27,6 +27,7 @@ The bots it offers to create are `STARTERS` in `contract.ts`: change their names
 - Right-click a bot to pin or unpin it, move it to another section or edit it. Dragging works too: a bot to any place in any section, a section by its name.
 - A section is a name on a bot: type a new one in the editor to make it. It goes away with its last bot. Click a section's name to fold it, double-click (or F2) to rename it.
 - The pill above a chat shows or hides its bot's panel.
+- Type `@` in any chat to mention another bot (with its avatar and section) or a session in any project (with its project name); clicking a sent chip opens it, and the receiving bot gets its session id and path when it has a role there.
 
 - A bot can make another: it makes the session, then asks for its avatar, section and pin with `trr__bots__card__look`. Looks are your own marks, so your open sidebar carries the wish out, once; what you change afterwards stays.
 

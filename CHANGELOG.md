@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Added
+- Mention bots (`trr.bots.bot`, with their avatars and sections) and sessions across projects (`trr.bots.session`, with their project name) using `@` in any chat; clicking a sent chip opens that bot or session, and the receiving agent gets its session id and path.
 - Agents can make a session one of your bots and set its shape, color, section, pin and About (`trr__bots__card__look`).
 - Markdown in the message box as you type: `- ` makes a bullet, `1. ` a number, `> ` a quote and `## ` a headline. A new line goes on with the list; one in an empty bullet ends it, and Backspace at a line's start takes its mark away. What is sent stays the Markdown.
 - Tasks in a bot's panel: a short list with progress and links that you and the bot both keep.

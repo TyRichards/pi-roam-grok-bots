@@ -1550,3 +1550,12 @@ a.taskWords:hover .taskTitle {
 		background: linear-gradient(transparent, var(--bots-rail));
 	}
 }
+
+.mentionAt {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
