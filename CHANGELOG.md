@@ -16,6 +16,7 @@
 - Geist, the free font nearest to Grok's, and Grok's smaller gaps between paragraphs.
 
 ### Changed
+- Triangle avatars redrawn centered on their true centroid with softer, plumper proportions, matching resting tilt, and smoother eye placement and pointer-following animations.
 - Other plugins' sidebar buttons (such as Secrets) now appear below Other chats / Archive instead of above Projects.
 - On a phone: the menu button stands beside the bot's name through Radius too, the drawer pushes the chat aside, and its rows, buttons, star and unread marks are sized and colored as in Grok's app.
 - The avatars' faces turn like a ball: still and tilted at rest, upright and looking at the pointer under it, looking about wide-eyed while the bot works. The triangle and the square are drawn anew.

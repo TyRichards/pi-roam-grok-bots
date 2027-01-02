@@ -99,7 +99,7 @@ export const OUTLINES: Readonly<Record<Exclude<Shape, "snowflake">, string>> = {
 	flower: petals(6, 29, 18, -72),
 	drop: "M33 10C38 1 49 3 57 9C74 19 94 38 93 61C92 82 76 97 55 97C33 97 14 82 14 60C14 43 24 28 33 10Z",
 	pill: "M27 21L64 12C82 8 96 19 98 36C100 55 91 69 75 73L36 82C18 86 4 76 2 58C0 40 10 25 27 21Z",
-	triangle: soft([-113, 7, 127], 40, 16, [40, 51]),
+	triangle: soft([-116, 4, 124], 29, 17, [50, 57]),
 	pentagon: regular(5, 53, -106, 17),
 	splash: lobed(6, 41, 7, -102),
 	hexagon: regular(6, 52, 14, 15),

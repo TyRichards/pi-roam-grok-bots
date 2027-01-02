@@ -46,9 +46,9 @@ const CARRIAGE: Readonly<Record<Shape, Carriage>> = {
 	drop: usual(-15, { pitch: 0.24, yaw: 0.3 }),
 	pill: usual(-13, { pitch: 0.24, yaw: 0.2 }),
 	triangle: {
-		rest: { ...PLAIN, yaw: 0.42, pitch: 0.47, roll: -0.65, gap: 0.24, wide: 0.23, tall: 0.5 },
-		lean: -23,
-		at: [40, 51],
+		rest: { ...PLAIN, yaw: 0.25, pitch: 0.23, roll: -0.76, gap: 0.21, wide: 0.195, tall: 0.37 },
+		lean: -26,
+		at: [50, 57],
 	},
 	pentagon: usual(-16),
 	splash: usual(-12),
@@ -108,20 +108,19 @@ export function bodyTurn(shape: Shape, { upright }: Pose): string {
 /** Looking at the pointer, which is `dx`, `dy` of the avatar's own sizes from its middle. */
 export function lookingAt(shape: Shape, dx: number, dy: number): Pose {
 	const pull = (by: number) => by / Math.hypot(1, by * 1.6);
-	const low = shape === "triangle" ? 0.09 : 0.03;
-	const far = shape === "circle" ? 1 : THIN.has(shape) ? 0.32 : shape === "triangle" ? 0.5 : 0.7;
-	const shift = shape === "triangle" ? 4 : 0;
+	const low = shape === "triangle" ? 0.06 : 0.03;
+	const far = shape === "circle" ? 1 : THIN.has(shape) ? 0.32 : shape === "triangle" ? 0.4 : 0.7;
 	return {
 		yaw: pull(dx) * 0.85 * far,
 		pitch: -pull(dy) * 0.6 * far - low,
-		roll: 0,
-		gap: 0.265,
-		wide: 0.215,
-		tall: 0.53,
+		roll: shape === "triangle" ? -pull(dx) * 0.07 : 0,
+		gap: shape === "triangle" ? 0.22 : 0.265,
+		wide: shape === "triangle" ? 0.205 : 0.215,
+		tall: shape === "triangle" ? 0.51 : 0.53,
 		oval: 0,
 		upright: 1,
-		x: shift,
-		y: shift,
+		x: 0,
+		y: 0,
 	};
 }
 
@@ -158,11 +157,11 @@ const GLANCES: readonly Glance[] = (() => {
 export function within(shape: Shape, pose: Pose): Pose {
 	if (shape === "circle") return pose;
 	const narrow = shape === "triangle";
-	const [far, size] = narrow ? [0.4, 0.74] : THIN.has(shape) ? [0.3, 0.7] : [0.55, 0.82];
+	const [far, size] = narrow ? [0.35, 0.72] : THIN.has(shape) ? [0.3, 0.7] : [0.55, 0.82];
 	return {
 		...pose,
 		yaw: pose.yaw * far,
-		pitch: pose.pitch * far - (narrow ? 0.12 : 0),
+		pitch: pose.pitch * far - (narrow ? 0.04 : 0),
 		gap: pose.gap * size,
 		wide: pose.wide * size,
 		tall: pose.tall * size,
