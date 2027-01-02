@@ -61,5 +61,9 @@ export default defineFacet((_host, self) => {
 	pageHold(self, DrawerPushHold);
 	preferenceView(self, chatTextView);
 	mentionsPage(self);
-	self.contribute(Translations, messages.translations);
+	self.contribute(Translations, [
+		...messages.translations,
+		{ namespace: "pi.coding", locale: "en", override: true, messages: { app: "Xammis" } },
+		{ namespace: "pi.home", locale: "en", override: true, messages: { coding: "Xammis" } },
+	]);
 });
